@@ -77,7 +77,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
                 {t('cookieConsent.title')}
               </h2>
             </div>
-            {isManuallyOpened && consent !== null && (
+            {isManuallyOpened && (
               <button
                 type="button"
                 onClick={handleClose}

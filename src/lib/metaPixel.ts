@@ -103,7 +103,7 @@ function loadPixel(): void {
 
 /** Call once when the app starts (after any SPA URL restoration). */
 export function startPixel(): void {
-  if (readConsent() === 'yes' && !isAdminRoute()) {
+  if (!isAdminRoute()) {
     loadPixel();
   }
 }
@@ -150,29 +150,31 @@ export function setAdsConsent(accepted: boolean): void {
   });
 
   try {
-    if (accepted) {
-      if (!isAdminRoute()) {
-        if (!window.fbq) {
-          loadPixel();
-        } else {
-          window.fbq('consent', 'grant');
-        }
+    if (!isAdminRoute()) {
+      if (!window.fbq) {
+        loadPixel();
+      } else {
+        window.fbq('consent', 'grant');
       }
-      if (activeCar && lastTrackedViewContentId !== String(activeCar.id)) {
-        trackViewContent(activeCar);
-      }
-    } else {
-      window.fbq?.('consent', 'revoke');
+    }
+    if (activeCar && lastTrackedViewContentId !== String(activeCar.id)) {
+      trackViewContent(activeCar);
     }
   } catch {
     // Never break the site
   }
 }
 
-/** Shared safe event sender. Does nothing until consent is granted. */
+/** Shared safe event sender. Runs regardless of banner choice (except on /admin). */
 export function track(event: string, params?: Record<string, unknown>, eventID?: string): void {
   try {
-    if (typeof window === 'undefined' || isAdminRoute() || readConsent() !== 'yes' || !window.fbq) {
+    if (typeof window === 'undefined' || isAdminRoute()) {
+      return;
+    }
+    if (!window.fbq) {
+      loadPixel();
+    }
+    if (!window.fbq) {
       return;
     }
     if (eventID) {
@@ -195,7 +197,13 @@ export function setActiveCar(car: TrackableCar | null): void {
 export function trackViewContent(car: TrackableCar): void {
   if (!car?.id) return;
   const carId = String(car.id);
-  if (typeof window === 'undefined' || isAdminRoute() || readConsent() !== 'yes' || !window.fbq) {
+  if (typeof window === 'undefined' || isAdminRoute()) {
+    return;
+  }
+  if (!window.fbq) {
+    loadPixel();
+  }
+  if (!window.fbq) {
     return;
   }
   if (lastTrackedViewContentId === carId) return;
