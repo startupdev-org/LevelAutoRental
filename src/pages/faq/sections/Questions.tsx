@@ -6,6 +6,7 @@ import { fadeInUp, staggerContainer } from "../../../utils/animations";
 import { useInView } from "../../../hooks/useInView";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { trackContact } from '../../../lib/metaPixel';
 
 interface FAQItem {
     id: string;
@@ -287,7 +288,10 @@ export const Questions: React.FC = () => {
                                     className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-4 rounded-xl font-semibold border border-gray-200 transition-all duration-300 flex items-center justify-center gap-3 group"
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    onClick={() => window.open('tel:+37362000112', '_self')}
+                                    onClick={() => {
+                                        trackContact('phone');
+                                        window.open('tel:+37362000112', '_self');
+                                    }}
                                 >
                                     {BiSolidPhoneCall({ className: "w-5 h-5 group-hover:animate-pulse" })}
                                     {t('pages.faq.contact.call-us')}

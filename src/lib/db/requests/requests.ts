@@ -475,9 +475,9 @@ export async function createUserBorrowRequest(
             throw new Error('Invalid email format')
         }
 
-        // Name validation (basic)
-        if (!/^[a-zA-Z\s\-']{2,50}$/.test(request.customer_first_name) ||
-            !/^[a-zA-Z\s\-']{2,50}$/.test(request.customer_last_name)) {
+        // Name validation (supports Unicode letters including Romanian diacritics and Cyrillic)
+        if (!/^[\p{L}\s\-']{2,50}$/u.test(request.customer_first_name) ||
+            !/^[\p{L}\s\-']{2,50}$/u.test(request.customer_last_name)) {
             throw new Error('Invalid name format')
         }
 

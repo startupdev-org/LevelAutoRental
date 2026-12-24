@@ -224,7 +224,8 @@
                     "bullet1": "Cookies are stored in your browser to personalize your experience using the website",
                     "bullet2": "By accepting the Cookie Policy, you agree to the use of cookies",
                     "bullet3": "We use cookies to improve the quality of the experience on our website",
-                    "bullet4": "Cookies help us receive reports on errors that occur when using our website"
+                    "bullet4": "Cookies help us receive reports on errors that occur when using our website",
+                    "bullet5": "With your explicit consent, we use Meta Pixel cookies to measure advertising performance on Facebook and Instagram. It does not load until you accept, and you can change your choice anytime from the Cookie Preferences link in the footer."
                 },
                 "personal-data": {
                     "title": "Personal data",
@@ -925,6 +926,16 @@
         "language": "Language",
         "currency": "Currency",
         "confirm": "Confirm"
+    },
+    "cookieConsent": {
+        "title": "Advertising Cookies",
+        "description": "We use Meta Pixel cookies only with your consent to measure our Facebook and Instagram ads and improve your experience. You can refuse or change your choice at any time.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "learnMore": "Learn more",
+        "managePreferences": "Cookie preferences",
+        "statusAccepted": "Current choice: Accepted",
+        "statusRefused": "Current choice: Refused"
     },
     "admin": {
         "requests": {

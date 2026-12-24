@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchCars } from '../../../lib/db/cars/cars-page/cars';
 import { Car } from '../../../types';
 import { BudgetField, DateRangeField, SearchMode, SearchModeMenu, SearchModeTabs } from '../../../components/search/SearchFields';
+import { trackContact } from '../../../lib/metaPixel';
 
 export const Hero: React.FC = () => {
 
@@ -335,7 +336,10 @@ export const Hero: React.FC = () => {
                       className="relative px-8 py-4 bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2 overflow-hidden"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      onClick={() => window.open('tel:+37362000112', '_self')}
+                      onClick={() => {
+                        trackContact('phone');
+                        window.open('tel:+37362000112', '_self');
+                      }}
                       animate={{
                         boxShadow: [
                           "0 4px 15px rgba(239, 68, 68, 0.3)",

@@ -1,6 +1,7 @@
 import { FileText, CheckCircle2, ChevronDown, User, Calendar, Gauge, IdCard } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { trackContact } from '../../../lib/metaPixel';
 
 interface ContractSectionProps {
     transparent?: boolean;
@@ -120,7 +121,7 @@ export const ContractSection: React.FC<ContractSectionProps> = ({ transparent = 
                                 <CheckCircle2 className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                                 <span className={`text-sm leading-relaxed ${transparent ? 'text-gray-200' : 'text-gray-700'}`}>
                                     {t('contract.details.delivery').replace('+373 62 000 112', '')}
-                                    <a href="tel:+37362000112" className="text-red-500 font-semibold hover:underline">+373 62 000 112</a>.
+                                    <a href="tel:+37362000112" onClick={() => trackContact('phone')} className="text-red-500 font-semibold hover:underline">+373 62 000 112</a>.
                                 </span>
                             </div>
                             <div className={`flex items-start gap-3 p-4 rounded-xl border md:col-span-2 ${transparent ? 'bg-white/10 border-white/20' : 'bg-white border-gray-300'}`}>

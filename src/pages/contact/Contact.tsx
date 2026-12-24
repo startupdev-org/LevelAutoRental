@@ -7,6 +7,7 @@ import { FaFacebookF } from "react-icons/fa";
 import { GrInstagram } from "react-icons/gr";
 import emailjs from '@emailjs/browser';
 import { OFFICE_ADDRESS, OFFICE_GOOGLE_MAPS_URL } from '../../constants';
+import { ContactMethod, trackContact } from '../../lib/metaPixel';
 
 // TikTok Icon Component
 const TikTokIcon = ({ className }: { className?: string }) => (
@@ -37,9 +38,9 @@ export const Contact: React.FC = () => {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  const contactInfo = [
-    { icon: Phone, text: '+373 62 000 112', href: 'tel:+37362000112', label: 'Phone' },
-    { icon: Mail, text: 'info@levelautorental.com', href: 'mailto:info@levelautorental.com', label: 'Email' },
+  const contactInfo: Array<{ icon: React.FC<any>; text: string; href: string; label: string; method?: ContactMethod }> = [
+    { icon: Phone, text: '+373 62 000 112', href: 'tel:+37362000112', label: 'Phone', method: 'phone' },
+    { icon: Mail, text: 'info@levelautorental.com', href: 'mailto:info@levelautorental.com', label: 'Email', method: 'email' },
     { icon: MapPin, text: OFFICE_ADDRESS, href: OFFICE_GOOGLE_MAPS_URL, label: 'Location' }
   ];
 
@@ -93,6 +94,8 @@ export const Contact: React.FC = () => {
         'template_9cyhfh4', // Template ID
         templateParams
       );
+
+      trackContact('form');
 
       // Success
       setSubmitStatus({
@@ -204,6 +207,7 @@ export const Contact: React.FC = () => {
                   <motion.a
                     key={index}
                     href={contact.href}
+                    onClick={contact.method ? () => trackContact(contact.method!) : undefined}
                     variants={fadeInUp}
                     className="flex items-center p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
                   >
