@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cookie, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   AdsConsentState,
   getAdsConsent,
@@ -62,69 +62,62 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
           role="dialog"
           aria-live="polite"
           aria-label={t('cookieConsent.title')}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-[60] bg-[#16171E] text-white border border-white/15 rounded-2xl shadow-2xl p-5"
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          exit={{ y: '100%' }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="fixed inset-x-0 bottom-0 z-[60] bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-red-600/20 flex items-center justify-center flex-shrink-0">
-                <Cookie className="w-4 h-4 text-red-400" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
+            <div className="flex-1 min-w-0 flex items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-gray-900 leading-tight mb-1">
+                  {t('cookieConsent.title')}
+                </p>
+                <p className="text-sm text-gray-500 leading-normal">
+                  {t('cookieConsent.description')}{' '}
+                  <Link
+                    to="/terms"
+                    onClick={() => {
+                      if (consent !== null) handleClose();
+                    }}
+                    className="text-gray-900 underline underline-offset-2 hover:text-theme-500"
+                  >
+                    {t('cookieConsent.learnMore')}
+                  </Link>
+                </p>
               </div>
-              <h2 className="text-sm font-semibold text-white">
-                {t('cookieConsent.title')}
-              </h2>
+              {isManuallyOpened && (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close"
+                  className="md:hidden p-1 text-gray-400 hover:text-gray-900"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-            {isManuallyOpened && (
+
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
-                onClick={handleClose}
-                aria-label="Close"
-                className="p-1 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+                onClick={() => handleChoice(true)}
+                className="flex-1 md:flex-none px-4 py-2 rounded-md text-sm font-medium text-white bg-theme-500 border border-theme-500 hover:bg-theme-600 hover:border-theme-600"
               >
-                <X className="w-4 h-4" />
+                {t('cookieConsent.ok')}
               </button>
-            )}
-          </div>
-
-          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mb-3">
-            {t('cookieConsent.description')}{' '}
-            <Link
-              to="/terms"
-              onClick={() => {
-                if (consent !== null) handleClose();
-              }}
-              className="text-red-400 hover:text-red-300 underline underline-offset-2"
-            >
-              {t('cookieConsent.learnMore')}
-            </Link>
-          </p>
-
-          {isManuallyOpened && consent !== null && (
-            <p className="text-xs text-gray-400 mb-3">
-              {consent === 'yes'
-                ? t('cookieConsent.statusAccepted')
-                : t('cookieConsent.statusRefused')}
-            </p>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => handleChoice(false)}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-colors"
-            >
-              {t('cookieConsent.refuse')}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleChoice(true)}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white border border-red-500 transition-colors"
-            >
-              {t('cookieConsent.accept')}
-            </button>
+              {isManuallyOpened && (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close"
+                  className="hidden md:inline-flex p-2 text-gray-400 hover:text-gray-900"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         </motion.div>
       )}
