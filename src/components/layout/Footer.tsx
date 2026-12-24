@@ -56,8 +56,8 @@ export const Footer: React.FC = () => {
   ];
 
   const socialLinks: Array<{ icon: React.FC<any>, href: string, label: string }> = [
-    { icon: TikTokIcon as React.FC<any>, href: 'https://www.tiktok.com/@level.auto.rental.md', label: t('footer.social.tiktok') },
-    { icon: FaFacebookF as React.FC<any>, href: 'https://www.facebook.com/levelautorental', label: t('footer.social.facebook') },
+    { icon: TikTokIcon as React.FC<any>, href: 'https://www.tiktok.com/@level.autorental', label: t('footer.social.tiktok') },
+    { icon: FaFacebookF as React.FC<any>, href: 'https://www.facebook.com/profile.php?id=61569482535906', label: t('footer.social.facebook') },
     { icon: GrInstagram as React.FC<any>, href: 'https://www.instagram.com/level_auto_rental', label: t('footer.social.instagram') }
   ];
 

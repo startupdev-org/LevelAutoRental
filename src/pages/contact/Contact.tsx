@@ -45,8 +45,8 @@ export const Contact: React.FC = () => {
   ];
 
   const socialLinks: Array<{ icon: React.FC<any>, href: string, label: string }> = [
-    { icon: TikTokIcon as React.FC<any>, href: 'https://www.tiktok.com/@level.auto.rental.md', label: t('footer.social.tiktok') },
-    { icon: FaFacebookF as React.FC<any>, href: 'https://www.facebook.com/levelautorental', label: t('footer.social.facebook') },
+    { icon: TikTokIcon as React.FC<any>, href: 'https://www.tiktok.com/@level.autorental', label: t('footer.social.tiktok') },
+    { icon: FaFacebookF as React.FC<any>, href: 'https://www.facebook.com/profile.php?id=61569482535906', label: t('footer.social.facebook') },
     { icon: GrInstagram as React.FC<any>, href: 'https://www.instagram.com/level_auto_rental', label: t('footer.social.instagram') }
   ];
 
@@ -211,7 +211,7 @@ export const Contact: React.FC = () => {
                     variants={fadeInUp}
                     className="flex items-center p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-b from-red-500 to-red-600 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-b from-red-500 to-red-600 flex items-center justify-center mr-4 transition-colors duration-300">
                       <contact.icon className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -234,10 +234,8 @@ export const Contact: React.FC = () => {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-12 h-12 rounded-xl bg-white shadow-sm hover:shadow-lg flex items-center justify-center text-gray-600 hover:text-red-600 transition-all duration-300 hover:scale-110 border border-gray-100"
+                      className="w-12 h-12 rounded-xl bg-white shadow-sm hover:shadow-lg flex items-center justify-center text-gray-600 hover:text-red-600 transition-all duration-300 border border-gray-100"
                       aria-label={social.label}
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.95 }}
                     >
                       <social.icon className={social.icon === FaFacebookF ? "w-5 h-5" : "w-6 h-6"} />
                     </motion.a>
@@ -356,9 +354,7 @@ export const Contact: React.FC = () => {
                   type="submit"
                   variants={fadeInUp}
                   disabled={isLoading}
-                  className="w-full py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-2xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl disabled:shadow-none transform hover:scale-[1.02] disabled:hover:scale-100 disabled:cursor-not-allowed"
-                  whileHover={{ scale: isLoading ? 1 : 1.02 }}
-                  whileTap={{ scale: isLoading ? 1 : 0.98 }}
+                  className="w-full py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-2xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl disabled:shadow-none transform disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>

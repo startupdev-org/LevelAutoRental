@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { BiSolidPhoneCall } from "react-icons/bi";
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,11 @@ import { Car } from '../../../types';
 import { BudgetField, DateRangeField, SearchMode, SearchModeMenu, SearchModeTabs } from '../../../components/search/SearchFields';
 import { trackContact } from '../../../lib/metaPixel';
 
+/** Removes the static hero placeholder from index.html (shown before the app loads). */
+const removeHeroShell = () => {
+  document.getElementById('hero-shell')?.remove();
+};
+
 export const Hero: React.FC = () => {
 
   const { t } = useTranslation();
@@ -17,6 +22,36 @@ export const Hero: React.FC = () => {
   const navigate = useNavigate();
 
   const [cars, setCars] = useState<Car[]>([]);
+
+  // While the static placeholder from index.html is on screen, React's hero images stay
+  // invisible (opacity 0) until loaded. Invisible images can't become the LCP element, so the
+  // placeholder - which painted first - keeps the credit instead of a copy that needed all the JS.
+  const [heroReady, setHeroReady] = useState(() => !document.getElementById('hero-shell'));
+
+  const handleHeroImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    if (event.currentTarget.offsetParent !== null) setHeroReady(true);
+  };
+
+  // React's hero section draws its own dark overlay; hide the placeholder's before first paint
+  useLayoutEffect(() => {
+    document.getElementById('hero-shell')?.classList.add('no-overlay');
+  }, []);
+
+  useEffect(() => {
+    if (!heroReady) return;
+    // Remove the placeholder only after the React image has been painted (two frames later)
+    let frame2 = 0;
+    const frame1 = requestAnimationFrame(() => { frame2 = requestAnimationFrame(removeHeroShell); });
+    return () => { cancelAnimationFrame(frame1); cancelAnimationFrame(frame2); };
+  }, [heroReady]);
+
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setHeroReady(true), 8000);
+    return () => {
+      window.clearTimeout(fallback);
+      removeHeroShell();
+    };
+  }, []);
 
   useEffect(() => {
     const loadCars = async () => {
@@ -227,18 +262,20 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section className="relative h-[725px] pt-36 font-sans bg-white">
+    <section className="relative h-[725px] pt-36 font-sans">
       {/* Background Image - Desktop version */}
       <div className="hidden lg:block absolute inset-0 overflow-hidden" style={{ zIndex: 0 }}>
         <img
-          src="/lvl_bg.jpg"
+          src="/lvl_bg.webp"
           alt="Background"
           width={1920}
           height={1080}
           {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+          onLoad={handleHeroImageLoad}
           className="w-full h-full object-cover"
         style={{
             position: 'absolute',
+            opacity: heroReady ? 1 : 0,
             top: '-300px',
             left: 0,
             width: '100%',
@@ -253,14 +290,16 @@ export const Hero: React.FC = () => {
       {/* Background Image - Tablet version */}
       <div className="hidden md:block lg:hidden absolute inset-0 overflow-hidden" style={{ zIndex: 0 }}>
         <img
-          src="/lvl_bg.jpg"
+          src="/lvl_bg.webp"
           alt="Background"
           width={1920}
           height={1080}
           {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+          onLoad={handleHeroImageLoad}
           className="w-full h-full object-cover"
         style={{
             position: 'absolute',
+            opacity: heroReady ? 1 : 0,
             top: '25px',
             left: 0,
             width: '100%',
@@ -275,14 +314,16 @@ export const Hero: React.FC = () => {
       {/* Background Image - Mobile version with img element for better mobile support */}
       <div className="md:hidden absolute inset-0 overflow-hidden" style={{ zIndex: 0 }}>
         <img
-          src="/backgrounds/bg10-mobile.jpeg"
+          src="/backgrounds/bg10-mobile.webp"
           alt="Background"
           width={768}
           height={1024}
           {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+          onLoad={handleHeroImageLoad}
           className="w-full h-full object-cover"
           style={{
             position: 'absolute',
+            opacity: heroReady ? 1 : 0,
             top: 0,
             left: 0,
             width: '100%',
@@ -316,61 +357,18 @@ export const Hero: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <div className="relative">
-                  {/* Live Circle Effect */}
-                  <motion.div
-                    className="absolute inset-0 rounded-2xl border-2 border-red-400"
-                    animate={{
-                      scale: [1, 1.05, 1],
-                      opacity: [0.8, 0, 0.8]
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                  />
-
-                  <div className="relative">
-                    <motion.button
-                      className="relative px-8 py-4 bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2 overflow-hidden"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        trackContact('phone');
-                        window.open('tel:+37362000112', '_self');
-                      }}
-                      animate={{
-                        boxShadow: [
-                          "0 4px 15px rgba(239, 68, 68, 0.3)",
-                          "0 8px 25px rgba(239, 68, 68, 0.6)",
-                          "0 4px 15px rgba(239, 68, 68, 0.3)"
-                        ]
-                      }}
-                      transition={{
-                        duration: 3,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                    >
-                    <motion.div
-                      animate={{
-                        rotate: [0, 5, -5, 0]
-                      }}
-                      transition={{
-                        duration: 1.2,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                    >
-                      {BiSolidPhoneCall({ className: "w-6 h-6" })}
-                    </motion.div>
-                    {t('hero.start')}
-                    </motion.button>
-                  </div>
-                </div>
                 <button
-                  className="px-10 py-4 border-2 border-white hover:border-theme-500 text-white hover:text-theme-500 font-semibold rounded-2xl transition-all duration-300 transform hover:scale-105 bg-white/10 backdrop-blur-sm"
+                  className="px-8 py-4 bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl shadow-lg shadow-black/20 transition-colors duration-200 flex items-center justify-center gap-2"
+                  onClick={() => {
+                    trackContact('phone');
+                    window.open('tel:+37362000112', '_self');
+                  }}
+                >
+                  {BiSolidPhoneCall({ className: "w-6 h-6" })}
+                  {t('hero.start')}
+                </button>
+                <button
+                  className="px-10 py-4 border-2 border-white/80 hover:border-white text-white font-semibold rounded-2xl transition-colors duration-200 bg-white/10 hover:bg-white/20 backdrop-blur-sm"
                   onClick={() => navigate('/cars')}
                 >
                   {t('hero.seeCars')}
@@ -421,9 +419,9 @@ export const Hero: React.FC = () => {
                   <AnimatePresence>
                     {showMakeDropdown && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                         onClick={(e) => e.stopPropagation()}
@@ -491,9 +489,9 @@ export const Hero: React.FC = () => {
                   <AnimatePresence>
                     {showModelDropdown && bookingForm.make && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                         onClick={(e) => e.stopPropagation()}
@@ -611,9 +609,9 @@ export const Hero: React.FC = () => {
                   <AnimatePresence>
                     {showMakeDropdown && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                         onClick={(e) => e.stopPropagation()}
@@ -685,9 +683,9 @@ export const Hero: React.FC = () => {
                   <AnimatePresence>
                     {showModelDropdown && bookingForm.make && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                         onClick={(e) => e.stopPropagation()}

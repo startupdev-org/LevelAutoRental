@@ -744,7 +744,7 @@ export const Cars: React.FC = () => {
             {/* Advanced Filters Button - Top Corner (Desktop) */}
             <button
               onClick={() => setShowAdvancedFilters(true)}
-              className={`hidden md:flex absolute top-6 right-6 w-14 h-14 rounded-2xl items-center justify-center transition-all transform hover:scale-105 z-20 ${showAdvancedFilters ? 'bg-theme-500 text-white hover:bg-theme-600 shadow-lg' : 'bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 border border-white/20'}`}
+              className={`hidden md:flex absolute top-6 right-6 w-14 h-14 rounded-2xl items-center justify-center transition-colors duration-200 z-20 ${showAdvancedFilters ? 'bg-theme-500 text-white hover:bg-theme-600 shadow-lg' : 'bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 border border-white/20'}`}
             >
               <Filter className="w-5 h-5 stroke-2" />
             </button>
@@ -758,17 +758,17 @@ export const Cars: React.FC = () => {
 
             <div className="relative z-10 px-6 pt-6 pr-20 md:px-8 md:pt-8 md:max-w-3xl">
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
                 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white mb-2 md:mb-4"
               >
                 {t('carsPage.title')}
               </motion.h1>
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
+                transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className="text-sm md:text-base lg:text-lg text-white/90 font-medium leading-relaxed"
               >
                 {t('carsPage.subtitle')}
@@ -780,9 +780,9 @@ export const Cars: React.FC = () => {
               <AnimatePresence>
                 {applyError && (
                   <motion.div
-                    initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     className="fixed top-24 left-4 right-4 z-[10000] md:hidden bg-white border-l-4 border-theme-500 text-gray-900 px-4 py-3 rounded-xl text-sm font-medium shadow-xl"
                   >
@@ -877,9 +877,9 @@ export const Cars: React.FC = () => {
                       <AnimatePresence>
                         {showMakeDropdown && (
                           <motion.div
-                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                             transition={{ duration: 0.2, ease: "easeOut" }}
                             className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                             onClick={(e) => e.stopPropagation()}
@@ -957,9 +957,9 @@ export const Cars: React.FC = () => {
                       <AnimatePresence>
                         {showModelDropdown && filters.make && (
                           <motion.div
-                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                             transition={{ duration: 0.2, ease: "easeOut" }}
                             className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] min-w-[200px]"
                             onClick={(e) => e.stopPropagation()}
@@ -1052,8 +1052,11 @@ export const Cars: React.FC = () => {
           </div>
           {/* Keys Image Overlay - Outside rounded container */}
           <img
-            src="/assets/Design Elements/keys.png"
+            src="/assets/Design Elements/keys.webp"
             alt=""
+            width={600}
+            height={568}
+            decoding="async"
             className="absolute hidden lg:block lg:bottom-[100px] lg:right-[250px] bottom-[400px] right-[0px]  lg:w-[300px] w-[200px] h-auto object-contain z-[10] pointer-events-none"
           />
         </div>
@@ -1076,7 +1079,7 @@ export const Cars: React.FC = () => {
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="fixed top-0 right-0 h-full w-[80%] md:w-[20%] bg-white shadow-2xl z-[9999] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -1307,9 +1310,9 @@ export const Cars: React.FC = () => {
                 <AnimatePresence>
                   {showSortDropdown && (
                     <motion.div
-                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: "easeOut" }}
                       className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-[200]"
                     >

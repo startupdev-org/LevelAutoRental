@@ -1,5 +1,3 @@
-@import "flag-icons/css/flag-icons.min.css";
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -241,12 +239,25 @@ body {
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-    /* Dark background to match loader */
-    background-color: #1f2937 !important;
+    /* Same light gray as the home page (Tailwind gray-50) */
+    background-color: #f9fafb !important;
   }
 
   html {
-    /* Use black background */
-    background-color: #1A0F0F !important;
+    background-color: #f9fafb !important;
   }
 }
+/* Flag icons (only the 3 languages used; replaces the full flag-icons library) */
+.fi {
+  position: relative;
+  display: inline-block;
+  width: 1.333333em;
+  line-height: 1em;
+  background-size: contain;
+  background-position: 50%;
+  background-repeat: no-repeat;
+}
+.fi::before { content: "\00a0"; }
+.fi-ro { background-image: url(/flags/ro.svg); }
+.fi-ru { background-image: url(/flags/ru.svg); }
+.fi-gb { background-image: url(/flags/gb.svg); }
