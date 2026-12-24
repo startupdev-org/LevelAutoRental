@@ -11,11 +11,23 @@ import {
   subscribeOpenCookiePreferences,
 } from '../../lib/metaPixel';
 
-export const CookieConsentBanner: React.FC = () => {
+interface CookieConsentBannerProps {
+  readyToAutoShow?: boolean;
+}
+
+export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
+  readyToAutoShow = true,
+}) => {
   const { t } = useTranslation();
   const [consent, setConsent] = useState<AdsConsentState>(() => getAdsConsent());
-  const [isOpen, setIsOpen] = useState<boolean>(() => getAdsConsent() === null);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isManuallyOpened, setIsManuallyOpened] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (readyToAutoShow && getAdsConsent() === null) {
+      setIsOpen(true);
+    }
+  }, [readyToAutoShow]);
 
   useEffect(() => {
     const unsubscribeConsent = subscribeConsent((nextState) => {

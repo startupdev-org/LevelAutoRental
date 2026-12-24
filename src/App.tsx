@@ -49,7 +49,7 @@ function App() {
         
         {/* Show content immediately, even during fade-out */}
         <Router>
-          <Layout>
+          <Layout initialLoading={initialLoading}>
             <RouterWrapper />
           </Layout>
         </Router>
