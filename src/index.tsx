@@ -4,6 +4,7 @@ import App from "./App";
 
 import "./i18n/i18n.ts";
 import { startPixel } from "./lib/metaPixel";
+import { captureUtmParams } from "./lib/utm";
 
 
 // Handle GitHub Pages SPA routing for custom domains
@@ -18,6 +19,7 @@ import { startPixel } from "./lib/metaPixel";
   }
 }(window.location));
 
+captureUtmParams();
 startPixel();
 
 createRoot(document.getElementById("app") as HTMLElement).render(

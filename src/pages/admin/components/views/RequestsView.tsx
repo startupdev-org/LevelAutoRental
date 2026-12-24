@@ -312,6 +312,11 @@ export const RequestsView: React.FC = () => {
                                                     {request.customer_phone && (
                                                         <span className="text-gray-400 text-xs truncate">{request.customer_phone}</span>
                                                     )}
+                                                    {(request.utm_content || request.utm_campaign || request.utm_source) && (
+                                                        <span className="mt-1 inline-flex items-center self-start px-2 py-0.5 rounded text-[11px] font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40 max-w-full truncate">
+                                                            Ad: {request.utm_content || request.utm_campaign || request.utm_source}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             <span
@@ -412,6 +417,11 @@ export const RequestsView: React.FC = () => {
                                                             <span className="font-semibold text-white text-sm truncate">{request.customer_name}</span>
                                                             {request.customer_phone && (
                                                                 <span className="text-gray-400 text-xs truncate">{request.customer_phone}</span>
+                                                            )}
+                                                            {(request.utm_content || request.utm_campaign || request.utm_source) && (
+                                                                <span className="mt-1 inline-flex items-center self-start px-2 py-0.5 rounded text-[11px] font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40 max-w-[200px] truncate">
+                                                                    Ad: {request.utm_content || request.utm_campaign || request.utm_source}
+                                                                </span>
                                                             )}
                                                         </div>
                                                     </div>

@@ -125,6 +125,9 @@ export interface BorrowRequest {
   requested_at: string;
   updated_at: string;
   comment?: string;
+  utm_source?: string | null;
+  utm_campaign?: string | null;
+  utm_content?: string | null;
 }
 
 export interface BorrowRequestDTO {
@@ -155,6 +158,9 @@ export interface BorrowRequestDTO {
   requested_at: string;
   updated_at: string;
   contract_url?: string;
+  utm_source?: string | null;
+  utm_campaign?: string | null;
+  utm_content?: string | null;
 
   car: Car;
 }

@@ -363,6 +363,29 @@ export const RequestDetailsView: React.FC<RequestDetailsViewProps> = ({ request,
                         </div>
                     )}
 
+                    {/* Ad / UTM Attribution */}
+                    {(request.utm_source || request.utm_campaign || request.utm_content) && (
+                        <div className="mt-4 bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+                            <p className="text-xs font-semibold text-purple-300 uppercase tracking-wide mb-2">
+                                Sursă reclamă (UTM)
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+                                <div>
+                                    <span className="text-gray-400 text-xs block">Ad (utm_content)</span>
+                                    <span className="text-white font-medium break-words">{request.utm_content || '—'}</span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-400 text-xs block">Campaign (utm_campaign)</span>
+                                    <span className="text-white font-medium break-words">{request.utm_campaign || '—'}</span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-400 text-xs block">Source (utm_source)</span>
+                                    <span className="text-white font-medium break-words">{request.utm_source || '—'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                 </motion.div>
 
                 {/* Contract Info */}

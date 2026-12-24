@@ -2,6 +2,7 @@ import { BorrowRequest, BorrowRequestDTO, Car } from '../../../types';
 import { getCarPrice } from '../../../utils/car/pricing';
 import { calculateRentalDuration } from '../../../utils/date';
 import { supabase, supabaseAdmin } from '../../supabase';
+import { getStoredUtmParams, sanitizeUtmValue } from '../../utm';
 import { fetchCarById, fetchCarIdsByQuery, fetchCarWithImagesById } from '../cars/cars';
 import { formatDateForSQL } from '../rentals/rentals';
 import { getLoggedUser, getProfileIdForBorrowFkey } from '../user/profile';
@@ -150,6 +151,9 @@ export async function fetchBorrowRequestById(requestId: string): Promise<BorrowR
             price_per_day: data.price_per_day?.toString() || '0',
             total_amount: data.total_amount || 0,
             contract_url: data.contract_url,
+            utm_source: data.utm_source ?? null,
+            utm_campaign: data.utm_campaign ?? null,
+            utm_content: data.utm_content ?? null,
             car: car
         };
 
@@ -521,11 +525,19 @@ export async function createUserBorrowRequest(
             /([';]+|union.*select|drop.*table)/i // SQL injection attempts
         ]
 
+        const storedUtm = getStoredUtmParams()
+        const utmSource = sanitizeUtmValue(request.utm_source ?? storedUtm?.utm_source)
+        const utmCampaign = sanitizeUtmValue(request.utm_campaign ?? storedUtm?.utm_campaign)
+        const utmContent = sanitizeUtmValue(request.utm_content ?? storedUtm?.utm_content)
+
         const suspiciousData = [
             request.customer_email,
             request.customer_first_name,
             request.customer_last_name,
-            request.comment
+            request.comment,
+            utmSource ?? undefined,
+            utmCampaign ?? undefined,
+            utmContent ?? undefined
         ].filter(field => field && suspiciousPatterns.some(pattern => pattern.test(field)))
 
         if (suspiciousData.length > 0) {
@@ -583,12 +595,38 @@ export async function createUserBorrowRequest(
             options: request.options
         };
 
+        const hasUtm = Boolean(utmSource || utmCampaign || utmContent);
+        const payloadToInsert: BorrowRequest = hasUtm
+            ? {
+                  ...insertData,
+                  utm_source: utmSource,
+                  utm_campaign: utmCampaign,
+                  utm_content: utmContent,
+              }
+            : insertData;
+
         try {
-            const { data, error } = await supabase
+            let { data, error } = await supabase
                 .from('BorrowRequest')
-                .insert(insertData)
+                .insert(payloadToInsert)
                 .select()
                 .single();
+
+            // Graceful fallback if the UTM columns have not been migrated on the DB yet
+            if (
+                error &&
+                hasUtm &&
+                (error.code === 'PGRST204' || /utm_(source|campaign|content)/i.test(error.message || ''))
+            ) {
+                console.warn('UTM columns missing on BorrowRequest, retrying without UTM fields:', error.message);
+                const retryResult = await supabase
+                    .from('BorrowRequest')
+                    .insert(insertData)
+                    .select()
+                    .single();
+                data = retryResult.data;
+                error = retryResult.error;
+            }
 
             if (error) {
                 console.error('Error creating user borrow request:', error);
