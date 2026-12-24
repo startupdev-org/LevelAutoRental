@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 
 import "./i18n/i18n.ts";
+import { startPixel } from "./lib/metaPixel";
 
 
 // Handle GitHub Pages SPA routing for custom domains
@@ -16,6 +17,8 @@ import "./i18n/i18n.ts";
     );
   }
 }(window.location));
+
+startPixel();
 
 createRoot(document.getElementById("app") as HTMLElement).render(
   <StrictMode>

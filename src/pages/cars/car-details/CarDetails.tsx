@@ -27,6 +27,7 @@ import { CarNotFound } from '../sections/CarNotFound';
 import { RentalRequestModal } from '../../../components/modals/RentalRequestModal';
 import { ContractSection } from '../sections/ContractSection';
 import { Car } from '../../../types';
+import { setActiveCar, trackContact, trackViewContent } from '../../../lib/metaPixel';
 import { fetchCarById } from '../../../lib/cars';
 import { fetchImagesByCarName } from '../../../lib/db/cars/cars';
 import { fetchRentals } from '../../../lib/orders';
@@ -104,6 +105,16 @@ export const CarDetails: React.FC = () => {
     const [isClosingWithDelay, setIsClosingWithDelay] = useState(false);
     const [pickupCalendarInitialized, setPickupCalendarInitialized] = useState(false);
     const [returnCalendarInitialized, setReturnCalendarInitialized] = useState(false);
+
+    useEffect(() => {
+        if (car?.id) {
+            setActiveCar(car);
+            trackViewContent(car);
+        }
+        return () => {
+            setActiveCar(null);
+        };
+    }, [car?.id]);
 
     const getCurrencySymbol = (currency: string): string => {
         switch (currency) {
@@ -1347,6 +1358,7 @@ export const CarDetails: React.FC = () => {
                                 {/* Phone Button */}
                                 <a
                                     href="tel:+37362000112"
+                                    onClick={() => trackContact('phone', car)}
                                     className="flex items-center justify-center gap-3 w-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium py-3.5 px-6 rounded-xl mb-3 transition-colors"
                                 >
                                     <Phone className="w-5 h-5" />
@@ -1358,6 +1370,7 @@ export const CarDetails: React.FC = () => {
                                     href="https://t.me/Level_Auto_Rental"
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => trackContact('telegram', car)}
                                     className="flex items-center justify-center gap-3 w-full border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-medium py-3.5 px-6 rounded-xl mb-3 transition-colors"
                                 >
                                     <Send className="w-5 h-5" />
@@ -2442,6 +2455,7 @@ export const CarDetails: React.FC = () => {
                                 {/* Phone Button */}
                                 <a
                                     href="tel:+37362000112"
+                                    onClick={() => trackContact('phone', car)}
                                     className="flex items-center justify-center gap-3 w-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium py-3.5 px-6 rounded-xl mb-3 transition-colors"
                                 >
                                     <Phone className="w-5 h-5" />
@@ -2453,6 +2467,7 @@ export const CarDetails: React.FC = () => {
                                     href="https://t.me/Level_Auto_Rental"
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => trackContact('telegram', car)}
                                     className="flex items-center justify-center gap-3 w-full border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-medium py-3.5 px-6 rounded-xl mb-3 transition-colors"
                                 >
                                     <Send className="w-5 h-5" />

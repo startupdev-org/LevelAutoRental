@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
 import React, { useState } from 'react';
+import { ContactMethod, trackContact } from '../../lib/metaPixel';
 
 interface FloatingContactProps {
   className?: string;
@@ -9,23 +10,26 @@ interface FloatingContactProps {
 export const FloatingContact: React.FC<FloatingContactProps> = ({ className }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const contactMethods = [
+  const contactMethods: Array<{ name: string; icon: string; href: string; method: ContactMethod; delay: number }> = [
     {
       name: '+373 62 000 112',
       icon: '/social/mobile.png',
       href: 'tel:+37362000112',
+      method: 'phone',
       delay: 0.1
     },
     {
       name: 'Telegram',
       icon: '/social/telegram.png',
       href: 'https://t.me/Level_Auto_Rental',
+      method: 'telegram',
       delay: 0.2
     },
     {
       name: 'WhatsApp',
       icon: '/social/whatsapp.png',
       href: 'https://wa.me/37362000112',
+      method: 'whatsapp',
       delay: 0.3
     }
   ];
@@ -52,6 +56,7 @@ export const FloatingContact: React.FC<FloatingContactProps> = ({ className }) =
                   href={method.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackContact(method.method)}
                   initial={{ opacity: 1, x: 0 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 1, x: 0 }}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { createUserBorrowRequest } from '../../lib/db/requests/requests';
+import { trackLead } from '../../lib/metaPixel';
 import { fetchCarById } from '../../lib/cars';
 import { sendRentalRequestEmail } from '../../utils/email/rentalRequestEmail';
 import { useExchangeRates } from '../../hooks/useExchangeRates';
@@ -607,6 +608,7 @@ export const RentalRequestModal: React.FC<RentalRequestModalProps> = ({
 
             if (result.success) {
                 setSubmitSuccess(true);
+                trackLead(freshCarData || car, result.requestId);
 
                 // Send email notification
                 try {
@@ -1522,7 +1524,7 @@ export const RentalRequestModal: React.FC<RentalRequestModalProps> = ({
                                                             {t('pages.terms.sections.cookies.title')}
                                                         </h3>
                                                         <ul className="space-y-2">
-                                                            {[1, 2, 3, 4].map((num) => (
+                                                            {[1, 2, 3, 4, 5].map((num) => (
                                                                 <li key={num} className="flex items-start gap-2">
                                                                     <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 flex-shrink-0" />
                                                                     <span className="text-gray-600 leading-relaxed text-sm md:text-base">

@@ -9,6 +9,7 @@ import { fadeInUp, staggerContainer } from '../../utils/animations';
 
 import { hiddenPaths } from '../../data';
 import { OFFICE_ADDRESS, OFFICE_GOOGLE_MAPS_URL } from '../../constants';
+import { ContactMethod, openCookiePreferences, trackContact } from '../../lib/metaPixel';
 
 // TikTok Icon Component
 const TikTokIcon = ({ className }: { className?: string }) => (
@@ -60,9 +61,9 @@ export const Footer: React.FC = () => {
     { icon: GrInstagram as React.FC<any>, href: 'https://www.instagram.com/level_auto_rental', label: t('footer.social.instagram') }
   ];
 
-  const contactInfo = [
-    { icon: Phone, text: '+373 62 000 112', href: 'tel:+37362000112' },
-    { icon: Mail, text: 'level.autorent@yahoo.com', href: 'mailto:level.autorent@yahoo.com' },
+  const contactInfo: Array<{ icon: React.FC<any>; text: string; href: string; method?: ContactMethod }> = [
+    { icon: Phone, text: '+373 62 000 112', href: 'tel:+37362000112', method: 'phone' },
+    { icon: Mail, text: 'level.autorent@yahoo.com', href: 'mailto:level.autorent@yahoo.com', method: 'email' },
     { icon: MapPin, text: OFFICE_ADDRESS, href: OFFICE_GOOGLE_MAPS_URL }
   ];
 
@@ -108,6 +109,7 @@ export const Footer: React.FC = () => {
                   <motion.a
                     key={index}
                     href={contact.href}
+                    onClick={contact.method ? () => trackContact(contact.method!) : undefined}
                     {...(contact.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     variants={fadeInUp}
                     className="flex items-center space-x-4 text-gray-300 hover:text-white transition-colors duration-500 group"
@@ -166,8 +168,15 @@ export const Footer: React.FC = () => {
         >
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             {/* Copyright */}
-            <div className="text-gray-400 text-sm">
+            <div className="text-gray-400 text-sm flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
               <p>{t("footer.bottom.copyright")}</p>
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="text-gray-400 hover:text-white underline underline-offset-2 transition-colors text-sm"
+              >
+                {t("cookieConsent.managePreferences")}
+              </button>
             </div>
 
             {/* Social Media Icons */}

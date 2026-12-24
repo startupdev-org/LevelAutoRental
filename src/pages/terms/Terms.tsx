@@ -31,7 +31,8 @@ export const Terms: React.FC = () => {
                 t(`pages.terms.sections.${sectionKey}.bullet1`),
                 t(`pages.terms.sections.${sectionKey}.bullet2`),
                 t(`pages.terms.sections.${sectionKey}.bullet3`),
-                t(`pages.terms.sections.${sectionKey}.bullet4`)
+                t(`pages.terms.sections.${sectionKey}.bullet4`),
+                ...(sectionKey === 'cookies' ? [t('pages.terms.sections.cookies.bullet5')] : [])
             ].filter(Boolean) : null,
             key: sectionKey
         };

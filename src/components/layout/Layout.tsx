@@ -4,6 +4,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import Loader from './Loader';
 import { FloatingContact } from '../ui/FloatingContact';
+import { CookieConsentBanner } from '../ui/CookieConsentBanner';
 import { Toaster } from 'sonner';
 
 interface LayoutProps {
@@ -95,6 +96,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       
       {/* Floating Contact Component - Hidden on admin and dashboard pages */}
       {!isAdminPage && !isDashboardPage && <FloatingContact />}
+
+      {/* Cookie Consent Banner - Hidden on admin pages */}
+      {!isAdminPage && <CookieConsentBanner />}
     </>
   );
 };
