@@ -42,14 +42,15 @@ export const LanguageCurrencyModal: React.FC<LanguageCurrencyModalProps> = ({ is
   const handleConfirm = () => {
     // Apply language change to the whole website
     i18n.changeLanguage(selectedLanguage);
-    localStorage.setItem('selectedLanguage', selectedLanguage);
-
-    // Save currency selection
     setSelectedCurrency(selectedCurrencyCode);
-    localStorage.setItem('selectedCurrency', selectedCurrencyCode);
 
-    // Mark that user has completed the initial setup
-    localStorage.setItem('languageCurrencySetupCompleted', 'true');
+    try {
+      localStorage.setItem('selectedLanguage', selectedLanguage);
+      localStorage.setItem('selectedCurrency', selectedCurrencyCode);
+      localStorage.setItem('languageCurrencySetupCompleted', 'true');
+    } catch {
+      // Ignore storage errors in restricted browsers
+    }
 
     // Close modal
     onClose();
@@ -68,7 +69,7 @@ export const LanguageCurrencyModal: React.FC<LanguageCurrencyModalProps> = ({ is
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[10000]"
-            onClick={onClose}
+            onClick={handleConfirm}
           />
 
           {/* Modal */}
