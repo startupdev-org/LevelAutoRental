@@ -52,9 +52,9 @@ const NotFound: React.FC = () => {
           >
             {/* 404 Number */}
             <motion.h1
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="text-[100px] md:text-[150px] font-extrabold text-white/20 leading-none mb-6"
             >
               404
@@ -73,8 +73,6 @@ const NotFound: React.FC = () => {
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={() => navigate('/')}
                 className="px-8 py-4 bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
               >
@@ -83,8 +81,6 @@ const NotFound: React.FC = () => {
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={() => navigate(-1)}
                 className="px-8 py-4 border-2 border-white/30 hover:border-white/50 text-white font-semibold rounded-2xl transition-all duration-300 bg-white/10 backdrop-blur-sm flex items-center justify-center gap-2"
               >

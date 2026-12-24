@@ -135,25 +135,22 @@ export const HowToRent: React.FC = () => {
 
                         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-[150px] relative z-10">
                             {journeySteps.map((step, index) => (
-                                <motion.div
+                                <div
                                     key={step.id}
-                                    variants={fadeInUp}
                                     className="relative"
                                 >
                                     {/* Step Card */}
                                     <div
-                                        className={`bg-white/10 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-white/20 hover:bg-white/20 transition-all duration-300 h-full lg:w-[140%] lg:-ml-[20%] cursor-pointer ${step.highlight ? 'ring-2 ring-red-500/50 shadow-2xl shadow-red-500/20' : ''}`}
+                                        className={`bg-white/10 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-white/20 hover:bg-white/20 h-full lg:w-[140%] lg:-ml-[20%] cursor-pointer ${step.highlight ? 'ring-2 ring-red-500/50 shadow-2xl shadow-red-500/20' : ''}`}
                                         onClick={() => navigate('/cars')}
                                     >
                                         {/* Icon */}
                                         <div className="flex justify-center mb-6">
-                                            <motion.div
-                                                whileHover={{ scale: 1.1, rotate: 5 }}
-                                                transition={{ duration: 0.2 }}
+                                            <div
                                                 className={`inline-flex h-16 w-16 items-center justify-center rounded-full ${step.highlight ? 'bg-red-500 shadow-lg shadow-red-500/50' : 'bg-white/20'}`}
                                             >
                                                 <IconRenderer icon={step.icon} className="w-8 h-8 text-white" />
-                                            </motion.div>
+                                            </div>
                                         </div>
 
                                         {/* Content */}
@@ -170,19 +167,16 @@ export const HowToRent: React.FC = () => {
                                     {/* Flow Arrow - Hidden on mobile, visible on lg+ */}
                                     {index < journeySteps.length - 1 && (
                                         <div className="hidden lg:block absolute top-1/2 -right-[75px] transform -translate-y-1/2 z-20">
-                                            <motion.div
-                                                initial={{ x: -10, opacity: 0 }}
-                                                whileInView={{ x: 0, opacity: 1 }}
-                                                transition={{ delay: 0.5 + index * 0.2 }}
+                                            <div
                                                 className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center shadow-lg"
                                             >
                                                 <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                                                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                                                 </svg>
-                                            </motion.div>
+                                            </div>
                                         </div>
                                     )}
-                                </motion.div>
+                                </div>
                             ))}
                         </div>
                     </div>

@@ -310,9 +310,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                     <AnimatePresence>
                       {showUserDropdown && (
                         <motion.div
-                          initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                          initial={{ opacity: 0, y: -6, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                          exit={{ opacity: 0, y: -6, scale: 0.98 }}
                           transition={{ duration: 0.2, ease: "easeOut" }}
                           className="user-dropdown-portal fixed bg-white border border-gray-200 rounded-xl shadow-xl z-[99999999] min-w-[220px] overflow-hidden"
                           style={{
@@ -390,9 +390,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                   <AnimatePresence>
                     {showUserDropdown && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50 min-w-[220px] overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
@@ -481,9 +481,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
               <AnimatePresence>
                 {showLanguageDropdown && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     className={`absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[160px]`}
                   >
@@ -556,9 +556,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
               <AnimatePresence>
                 {showLanguageDropdown && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     className={`absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg ${forceRender ? 'z-[99999999]' : 'z-50'} min-w-[160px]`}
                   >
@@ -620,12 +620,7 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                 : 'text-gray-700 hover:text-theme-500 hover:bg-gray-100'
                 }`}
             >
-              <motion.div
-                animate={{ rotate: isMenuOpen ? 90 : 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </motion.div>
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
@@ -651,7 +646,7 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                     initial={{ x: '100%' }}
                     animate={{ x: 0 }}
                     exit={{ x: '100%' }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                     className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-[99999999] lg:hidden"
                   >
                     <div className="flex flex-col h-full">
@@ -678,9 +673,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                           {navigation.map((item, index) => (
                             <motion.button
                               key={item.name}
-                              initial={{ opacity: 0, x: 20 }}
+                              initial={{ opacity: 0, x: 8 }}
                               animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: index * 0.1 }}
+                              transition={{ duration: 0.3, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }}
                               onClick={() => {
                                 setIsMenuOpen(false);
                                 handleNavigate(item.href);
@@ -794,7 +789,7 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                   initial={{ x: '100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '100%' }}
-                  transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 lg:hidden"
                 >
                   <div className="flex flex-col h-full">
@@ -821,9 +816,9 @@ export const Header: React.FC<HeaderProps> = ({ forceRender }) => {
                         {navigation.map((item, index) => (
                           <motion.button
                             key={item.name}
-                            initial={{ opacity: 0, x: 20 }}
+                            initial={{ opacity: 0, x: 8 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
+                            transition={{ duration: 0.3, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }}
                             onClick={() => {
                               setIsMenuOpen(false);
                               handleNavigate(item.href);

@@ -226,13 +226,11 @@ export const About: React.FC = () => {
             {values.map((value, index) => (
               <motion.div key={value.title} variants={fadeInUp}>
                 <div className="text-center relative">
-                  <motion.div
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ duration: 0.2 }}
+                  <div
                     className="w-16 h-16 rounded-2xl mx-auto mb-4 shadow-lg flex items-center justify-center bg-gradient-to-b from-red-500 to-red-600"
                   >
                     <value.icon className="w-8 h-8 text-white" />
-                  </motion.div>
+                  </div>
                   <div className="text-xl font-bold text-gray-800 mb-3">
                     {value.title}
                   </div>

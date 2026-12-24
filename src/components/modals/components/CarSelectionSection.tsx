@@ -32,13 +32,11 @@ const CarCard: React.FC<{
     return (
         <motion.div
             onClick={onSelect}
-            className={`bg-gradient-to-br rounded-3xl border overflow-hidden transition-all duration-300 group cursor-pointer hover:-translate-y-2 hover:shadow-2xl relative ${
+            className={`bg-gradient-to-br rounded-3xl border overflow-hidden transition-all duration-300 group cursor-pointer hover:shadow-2xl relative ${
                 isSelected
                     ? 'from-theme-500/20 to-theme-500/10 border-theme-500 shadow-lg shadow-theme-500/20'
-                    : 'from-white/5 to-white/10 border-white/20 hover:-translate-y-1 hover:shadow-xl'
+                    : 'from-white/5 to-white/10 border-white/20 hover:shadow-xl'
             }`}
-            whileHover={{ y: -4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
             {/* Selection Indicator */}
             {isSelected && (
@@ -58,7 +56,7 @@ const CarCard: React.FC<{
                         width={400}
                         height={224}
                         loading="lazy"
-                        className="w-full h-56 object-cover object-center bg-black/10 transition-transform duration-300 group-hover:scale-105"
+                        className="w-full h-56 object-cover object-center bg-black/10 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                 ) : (
                     <div className="w-full h-56 bg-black/10 flex flex-col items-center justify-center text-gray-300 relative overflow-hidden">

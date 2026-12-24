@@ -106,15 +106,13 @@ export const HowToRentHero: React.FC = () => {
                             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 md:p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 h-full mx-8 md:mx-0 md:w-[120%] md:-ml-[10%]">
                                 {/* Number Badge */}
                                 <div className="flex justify-center mb-4 md:mb-6">
-                                    <motion.div
-                                        whileHover={{ scale: 1.1 }}
-                                        transition={{ duration: 0.2 }}
+                                    <div
                                         className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-red-500 shadow-lg"
                                     >
                                         <span className="text-2xl font-bold text-white">
                                             {step.number}
                                         </span>
-                                    </motion.div>
+                                    </div>
                                 </div>
 
                                 {/* Content */}

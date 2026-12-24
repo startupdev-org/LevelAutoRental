@@ -208,9 +208,9 @@ export const DateRangeField: React.FC<DateRangeFieldProps> = ({
           {open && (
             <motion.div
               ref={panelRef}
-              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               onAnimationComplete={revealPanel}
               className={`absolute top-full mt-2 bg-white border border-gray-200 rounded-2xl shadow-lg z-[100] p-3 ${variant === 'hero-mobile' ? 'left-0 right-0' : 'left-0 w-[320px]'}`}

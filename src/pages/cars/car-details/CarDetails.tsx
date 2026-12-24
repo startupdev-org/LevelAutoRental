@@ -1174,7 +1174,7 @@ export const CarDetails: React.FC = () => {
                                         </div>
 
                                         {/* Expand Icon */}
-                                        <div className="absolute bottom-4 right-4 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110 cursor-pointer z-10 md:hidden"
+                                        <div className="absolute bottom-4 right-4 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white rounded-full p-3 shadow-lg transition-colors duration-200 cursor-pointer z-10 md:hidden"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 if (window.innerWidth >= 768) return;
@@ -1413,9 +1413,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showPickupCalendar && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-[120%]"
                                                             onClick={(e) => e.stopPropagation()}
@@ -1615,9 +1615,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showPickupTime && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2 max-h-[300px] overflow-y-auto w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -1748,9 +1748,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showReturnCalendar && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-[120%]"
                                                             onClick={(e) => e.stopPropagation()}
@@ -1988,9 +1988,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showReturnTime && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2 max-h-[300px] overflow-y-auto w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -2089,7 +2089,7 @@ export const CarDetails: React.FC = () => {
                                     <div className="flex flex-col gap-3">
                                         {/* 2-4 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -2126,7 +2126,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* 5-15 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -2163,7 +2163,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* 16-30 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -2200,7 +2200,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* Over 30 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -2379,7 +2379,7 @@ export const CarDetails: React.FC = () => {
                                             key={i}
                                             className="flex items-center gap-3 bg-white rounded-xl p-4 border border-gray-300 hover:shadow-md transition-all group"
                                         >
-                                            <div className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0 group-hover:scale-125 transition-transform"></div>
+                                            <div className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0 transition-colors"></div>
                                             <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{feature}</span>
                                         </div>
                                     ))}
@@ -2510,9 +2510,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showPickupCalendar && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -2703,9 +2703,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showPickupTime && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2 max-h-[300px] overflow-y-auto w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -2831,9 +2831,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showReturnCalendar && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -3071,9 +3071,9 @@ export const CarDetails: React.FC = () => {
                                                 <AnimatePresence>
                                                     {showReturnTime && (
                                                         <motion.div
-                                                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className="absolute z-50 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-2 max-h-[300px] overflow-y-auto w-full"
                                                             onClick={(e) => e.stopPropagation()}
@@ -3202,7 +3202,7 @@ export const CarDetails: React.FC = () => {
                                     <div className="flex flex-col gap-3">
                                         {/* 2-4 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -3239,7 +3239,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* 5-15 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -3276,7 +3276,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* 16-30 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">
@@ -3313,7 +3313,7 @@ export const CarDetails: React.FC = () => {
 
                                         {/* Over 30 days */}
                                         <div className="relative group">
-                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-105">
+                                            <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className="inline-flex items-center justify-center px-2 py-1 bg-red-500 rounded-full shadow-sm">

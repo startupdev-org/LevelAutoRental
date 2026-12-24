@@ -682,9 +682,9 @@ export const UserCreateRentalRequestModal: React.FC<CreateRentalModalProps> = ({
                                                         <AnimatePresence>
                                                             {showPickupCalendar && (
                                                                 <motion.div
-                                                                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     transition={{ duration: 0.2, ease: "easeOut" }}
                                                                     className="absolute z-50 top-full left-0 mt-2 bg-[#343434] border border-white/20 rounded-lg shadow-lg p-3 min-w-[280px]"
                                                                     onClick={(e) => e.stopPropagation()}
@@ -844,9 +844,9 @@ export const UserCreateRentalRequestModal: React.FC<CreateRentalModalProps> = ({
                                                         <AnimatePresence>
                                                             {showPickupTime && (
                                                                 <motion.div
-                                                                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     transition={{ duration: 0.2, ease: "easeOut" }}
                                                                     className="absolute z-50 top-full left-0 mt-2 bg-[#343434] border border-white/20 rounded-lg shadow-lg p-3 max-h-[200px] overflow-y-auto min-w-[120px]"
                                                                     onClick={(e) => e.stopPropagation()}
@@ -938,9 +938,9 @@ export const UserCreateRentalRequestModal: React.FC<CreateRentalModalProps> = ({
                                                         <AnimatePresence>
                                                             {showReturnCalendar && (
                                                                 <motion.div
-                                                                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     transition={{ duration: 0.2, ease: "easeOut" }}
                                                                     className="absolute z-50 top-full left-0 mt-2 bg-[#343434] border border-white/20 rounded-lg shadow-lg p-3 min-w-[280px]"
                                                                     onClick={(e) => e.stopPropagation()}
@@ -1111,9 +1111,9 @@ export const UserCreateRentalRequestModal: React.FC<CreateRentalModalProps> = ({
                                                         <AnimatePresence>
                                                             {showReturnTime && (
                                                                 <motion.div
-                                                                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                                                     transition={{ duration: 0.2, ease: "easeOut" }}
                                                                     className="absolute z-50 top-full left-0 mt-2 bg-[#343434] border border-white/20 rounded-lg shadow-lg p-3 max-h-[200px] overflow-y-auto min-w-[120px]"
                                                                     onClick={(e) => e.stopPropagation()}

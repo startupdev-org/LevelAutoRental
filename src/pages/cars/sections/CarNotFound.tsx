@@ -50,8 +50,8 @@ export const CarNotFound: React.FC = () => {
                                 <CarFront className="w-10 h-10 text-white" />
                             </div>
                             {/* Decorative elements */}
-                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-theme-400 rounded-full animate-pulse"></div>
-                            <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-theme-300 rounded-full animate-pulse delay-150"></div>
+                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-theme-400 rounded-full"></div>
+                            <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-theme-300 rounded-full"></div>
                 </div>
 
                 {/* Heading */}
@@ -68,7 +68,7 @@ export const CarNotFound: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
                     <Link
                         to="/cars"
-                                className="px-8 py-4 bg-gradient-to-r from-theme-500 to-theme-600 hover:from-theme-600 hover:to-theme-700 text-white font-semibold rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center gap-2"
+                                className="px-8 py-4 bg-gradient-to-r from-theme-500 to-theme-600 hover:from-theme-600 hover:to-theme-700 text-white font-semibold rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2"
                     >
                                 <CarFront className="w-5 h-5" />
                         Vezi toate mașinile
@@ -76,14 +76,14 @@ export const CarNotFound: React.FC = () => {
 
                     <button
                         onClick={() => navigate(-1)}
-                                className="px-8 py-4 border-2 border-theme-500 text-theme-500 hover:bg-theme-500 hover:text-white font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                                className="px-8 py-4 border-2 border-theme-500 text-theme-500 hover:bg-theme-500 hover:text-white font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg"
                     >
                         Înapoi
                     </button>
 
                     <Link
                         to="/contact"
-                                className="px-8 py-4 border-2 border-gray-300 text-gray-700 hover:bg-gray-100 hover:border-gray-400 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+                                className="px-8 py-4 border-2 border-gray-300 text-gray-700 hover:bg-gray-100 hover:border-gray-400 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg"
                     >
                         Contactează-ne
                     </Link>
@@ -99,8 +99,6 @@ export const CarNotFound: React.FC = () => {
                             {cars.map((car) => (
                                         <motion.div
                                             key={car.id}
-                                            whileHover={{ scale: 1.02 }}
-                                            transition={{ type: "spring", stiffness: 300, damping: 20 }}
                                         >
                                 <Link
                                     to={`/cars/${car.id}`}

@@ -134,18 +134,16 @@ export const HowToRent: React.FC = () => {
                                 >
                                     {/* Step Card */}
                                     <div
-                                        className={`bg-white/10 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-white/20 hover:bg-white/20 transition-all duration-300 h-full lg:w-[140%] lg:-ml-[20%] cursor-pointer ${step.highlight ? 'ring-2 ring-red-500/50 shadow-2xl shadow-red-500/20' : ''}`}
+                                        className={`bg-white/10 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-white/20 hover:bg-white/20 transition-colors duration-300 h-full lg:w-[140%] lg:-ml-[20%] cursor-pointer ${step.highlight ? 'ring-2 ring-red-500/50 shadow-2xl shadow-red-500/20' : ''}`}
                                         onClick={() => navigate('/cars')}
                                     >
                                         {/* Icon */}
                                         <div className="flex justify-center mb-6">
-                                            <motion.div
-                                                whileHover={{ scale: 1.1, rotate: 5 }}
-                                                transition={{ duration: 0.2 }}
+                                            <div
                                                 className={`inline-flex h-16 w-16 items-center justify-center rounded-full ${step.highlight ? 'bg-red-500 shadow-lg shadow-red-500/50' : 'bg-white/20'}`}
                                             >
                                                 <IconRenderer icon={step.icon} className="w-8 h-8 text-white" />
-                                            </motion.div>
+                                            </div>
                                         </div>
 
                                         {/* Content */}
