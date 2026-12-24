@@ -225,7 +225,7 @@
                     "bullet2": "Prin acceptarea Politicii privind cookie-urile, sunteți de acord cu utilizarea lor",
                     "bullet3": "Utilizăm cookie-uri pentru a îmbunătăți calitatea experienței pe site-ul nostru",
                     "bullet4": "Cookie-urile ne ajută să primim rapoarte privind erorile care apar la utilizarea site-ului",
-                    "bullet5": "Cu acordul dvs. explicit, utilizăm cookie-uri Meta Pixel pentru a măsura performanța reclamelor noastre pe Facebook și Instagram. Acesta nu se încarcă până nu acceptați și vă puteți modifica alegerea oricând din linkul Preferințe cookie-uri din subsol."
+                    "bullet5": "Utilizăm cookie-uri Meta Pixel pentru a măsura performanța reclamelor noastre pe Facebook și Instagram și pentru a îmbunătăți experiența pe site. Puteți revizui sau modifica preferințele cookie oricând din linkul Preferințe cookie-uri din subsol."
                 },
                 "personal-data": {
                     "title": "Date personale",
@@ -1497,7 +1497,7 @@
     },
     "cookieConsent": {
         "title": "Cookie-uri de publicitate",
-        "description": "Utilizăm cookie-uri Meta Pixel doar cu acordul dvs. pentru a măsura reclamele noastre de pe Facebook și Instagram și pentru a vă îmbunătăți experiența. Puteți refuza sau modifica alegerea oricând.",
+        "description": "Utilizăm cookie-uri doar cu acordul dvs. pentru a vă îmbunătăți experiența. Puteți refuza sau modifica alegerea oricând.",
         "accept": "Acceptă",
         "refuse": "Refuză",
         "learnMore": "Află mai multe",

@@ -84,9 +84,9 @@ export const LanguageCurrencyModal: React.FC<LanguageCurrencyModalProps> = ({ is
             <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden">
               {/* Header */}
               <div className="relative p-4 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900 text-center">
+                {/* <h2 className="text-xl font-bold text-gray-900 text-center">
                   {tPreview('languageCurrencyModal.title', 'Bine ați venit!')}
-                </h2>
+                </h2> */}
                 <p className="text-xs text-gray-600 text-center mt-1">
                   {tPreview('languageCurrencyModal.subtitle', 'Selectați limba și moneda preferate')}
                 </p>
@@ -107,11 +107,10 @@ export const LanguageCurrencyModal: React.FC<LanguageCurrencyModalProps> = ({ is
                       <button
                         key={code}
                         onClick={() => handleLanguageChange(code)}
-                        className={`flex flex-col items-center p-2.5 rounded-lg border-2 transition-all duration-200 ${
-                          selectedLanguage === code
-                            ? 'border-theme-500 bg-theme-50 text-theme-600 shadow-sm scale-105'
-                            : 'border-gray-200 text-gray-600 hover:border-theme-300 hover:bg-gray-50'
-                        }`}
+                        className={`flex flex-col items-center p-2.5 rounded-lg border-2 transition-all duration-200 ${selectedLanguage === code
+                          ? 'border-theme-500 bg-theme-50 text-theme-600 shadow-sm scale-105'
+                          : 'border-gray-200 text-gray-600 hover:border-theme-300 hover:bg-gray-50'
+                          }`}
                       >
                         <span className={`${iconClass} w-6 h-4 mb-1`}></span>
                         <span className="text-xs font-medium">{tPreview(`languages.${code}`)}</span>
@@ -133,16 +132,14 @@ export const LanguageCurrencyModal: React.FC<LanguageCurrencyModalProps> = ({ is
                       <button
                         key={currency.code}
                         onClick={() => setSelectedCurrencyCode(currency.code as 'MDL' | 'EUR' | 'USD')}
-                        className={`flex flex-col items-center p-2.5 rounded-lg border-2 transition-all duration-200 ${
-                          selectedCurrencyCode === currency.code
-                            ? 'border-theme-500 bg-theme-50 text-theme-600 shadow-sm scale-105'
-                            : 'border-gray-200 text-gray-600 hover:border-theme-300 hover:bg-gray-50'
-                        }`}
+                        className={`flex flex-col items-center p-2.5 rounded-lg border-2 transition-all duration-200 ${selectedCurrencyCode === currency.code
+                          ? 'border-theme-500 bg-theme-50 text-theme-600 shadow-sm scale-105'
+                          : 'border-gray-200 text-gray-600 hover:border-theme-300 hover:bg-gray-50'
+                          }`}
                       >
                         <div className="w-9 h-9 rounded-md bg-gray-100 flex items-center justify-center mb-1">
-                          <span className={`font-bold text-gray-800 ${
-                            currency.code === 'MDL' ? 'text-xs' : 'text-base'
-                          }`}>
+                          <span className={`font-bold text-gray-800 ${currency.code === 'MDL' ? 'text-xs' : 'text-base'
+                            }`}>
                             {currency.symbol}
                           </span>
                         </div>
