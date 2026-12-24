@@ -451,7 +451,19 @@ export const Cars: React.FC = () => {
 
     const getPrice = (car: CarType) => displayedDailyRateMdl(car);
 
-    if (!sortBy) return visibleCars;
+    // Default: most recently added cars first (created_at, falling back to serial id)
+    if (!sortBy) {
+      const addedAt = (car: CarType) => {
+        const ts = Date.parse((car as { created_at?: string }).created_at ?? '');
+        return Number.isNaN(ts) ? null : ts;
+      };
+      return [...visibleCars].sort((a, b) => {
+        const ta = addedAt(a);
+        const tb = addedAt(b);
+        if (ta !== null && tb !== null && ta !== tb) return tb - ta;
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+    }
 
     return [...visibleCars].sort((a, b) => {
       if (sortBy === 'price-low') return getPrice(a) - getPrice(b);
