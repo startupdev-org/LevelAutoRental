@@ -6,7 +6,8 @@ import { Search, Filter, X, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react
 import { useInView } from '../../hooks/useInView';
 import { staggerContainer } from '../../utils/animations';
 import { CarCard } from '../../components/car/CarCard';
-import { fetchCars, CarFilters, fetchCarsMake, fetchFilteredCarsWithPhotos, fetchBookedCarIds } from '../../lib/db/cars/cars-page/cars';
+import { fetchCars, getCachedCars, CarFilters, fetchCarsMake, fetchFilteredCarsWithPhotos, fetchBookedCarIds } from '../../lib/db/cars/cars-page/cars';
+import { CarGridSkeleton } from '../../components/ui/Skeletons';
 import { Car as CarType } from '../../types';
 import { BudgetField, DateRangeField, SearchMode, SearchModeTabs } from '../../components/search/SearchFields';
 import { useExchangeRates } from '../../hooks/useExchangeRates';
@@ -151,9 +152,18 @@ export const Cars: React.FC = () => {
     }
   }, []); // Only run once on mount
 
-  const [cars, setCars] = useState<CarType[]>([]);
-  const [allCars, setAllCars] = useState<CarType[]>([]); // Keep full dataset for model lookups
-  const [loading, setLoading] = useState(true);
+  // If the car list was already loaded during this visit, start from it: no placeholders at all.
+  const cachedCarsWithDiscount = () =>
+    (getCachedCars() ?? []).map(car => ({
+      ...car,
+      discount_percentage: car.discount_percentage ?? (car as CarType & { discount?: number }).discount
+    }));
+  const [cars, setCars] = useState<CarType[]>(cachedCarsWithDiscount);
+  const [allCars, setAllCars] = useState<CarType[]>(cachedCarsWithDiscount); // Keep full dataset for model lookups
+  const [loading, setLoading] = useState(() => getCachedCars() === null);
+  // Fade the cars in only when they had to load (placeholders were shown). Coming back with the
+  // list in memory shows everything at once, so nothing appears "after" anything else.
+  const [fadeInCars] = useState(() => getCachedCars() === null);
   const [makes, setMakes] = useState<string[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -161,7 +171,7 @@ export const Cars: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortKey | ''>('');
 
   async function handleFetchCarsWithPhotos(updateVisible = true) {
-    if (updateVisible) setLoading(true);
+    if (updateVisible && getCachedCars() === null) setLoading(true);
     try {
       const fetchedCars = await fetchCars();
       const carsWithDiscount = fetchedCars.map(car => ({
@@ -725,7 +735,13 @@ export const Cars: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    // Whole page fades in together (header + cars), the same way the car details page does
+    <motion.div
+      className="min-h-screen bg-gray-50"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.7, ease: [0.33, 1, 0.68, 1] }}
+    >
       <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-16">
         {/* Top Filter Section - Full Width */}
         <div className="mt-8 mb-10 relative">
@@ -757,22 +773,12 @@ export const Cars: React.FC = () => {
             </button>
 
             <div className="relative z-10 px-6 pt-6 pr-20 md:px-8 md:pt-8 md:max-w-3xl">
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="text-2xl md:text-4xl lg:text-5xl font-bold text-white mb-2 md:mb-4"
-              >
+              <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white mb-2 md:mb-4">
                 {t('carsPage.title')}
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="text-sm md:text-base lg:text-lg text-white/90 font-medium leading-relaxed"
-              >
+              </h1>
+              <p className="text-sm md:text-base lg:text-lg text-white/90 font-medium leading-relaxed">
                 {t('carsPage.subtitle')}
-              </motion.p>
+              </p>
             </div>
 
             <div className="flex flex-col gap-4 px-6 pb-6 pt-4 md:px-8 md:pb-8 md:pt-6 relative z-10">
@@ -1340,12 +1346,13 @@ export const Cars: React.FC = () => {
 
           {/* Loading State */}
           {(loading || availabilityLoading) ? (
-            <div className="text-center py-16 px-4">
-              <div className="w-16 h-16 mx-auto mb-4 border-4 border-theme-500 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-gray-600">Se încarcă mașinile...</p>
-            </div>
+            <CarGridSkeleton />
           ) : (
-            <>
+            <motion.div
+              initial={fadeInCars ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, ease: [0.33, 1, 0.68, 1] }}
+            >
               {/* Cars Grid */}
               {sortedCars.length > 0 ? (
                 <>
@@ -1445,7 +1452,7 @@ export const Cars: React.FC = () => {
                   </motion.div>
                 ) : null
               )}
-            </>
+            </motion.div>
           )}
 
           {/* Rental Options Section */}
@@ -1500,6 +1507,6 @@ export const Cars: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 };

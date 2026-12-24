@@ -20,11 +20,26 @@ export interface CarFilters {
     status?: string;
 }
 
+// In-memory copy of the full car list for this visit, so going back to the Cars page
+// (or between pages that list cars) shows the cars instantly instead of loading again.
+const CARS_CACHE_TTL_MS = 5 * 60 * 1000;
+let carsCache: { data: Car[]; at: number } | null = null;
+
+/** The full car list if it was fetched in the last few minutes, otherwise null. */
+export function getCachedCars(): Car[] | null {
+    if (carsCache && Date.now() - carsCache.at < CARS_CACHE_TTL_MS) return carsCache.data;
+    return null;
+}
+
 /**
  * Fetch the cars from the database
  * @returns Car[]
  */
 export async function fetchCars(limit?: number): Promise<Car[]> {
+    if (!limit) {
+        const cached = getCachedCars();
+        if (cached) return cached;
+    }
     try {
         // Exclude deleted cars (Ascuns will be filtered client-side)
         let query = supabase
@@ -44,6 +59,7 @@ export async function fetchCars(limit?: number): Promise<Car[]> {
             return [];
         }
 
+        if (!limit && data) carsCache = { data, at: Date.now() };
         return data ?? [];
     } catch (err) {
         console.error('Unexpected error in fetchCars:', err);
