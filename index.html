@@ -82,8 +82,9 @@
     "serviceType": ["Car Rental", "Luxury Car Rental", "Chauffeur Service"],
     "brand": ["Mercedes", "BMW", "Audi", "Maserati", "Hyundai"],
     "sameAs": [
-      "https://www.facebook.com/levelautorental",
-      "https://www.instagram.com/levelautorental"
+      "https://www.facebook.com/profile.php?id=61569482535906",
+      "https://www.instagram.com/levelautorental",
+      "https://www.tiktok.com/@level.autorental"
     ]
   }
   </script>
@@ -159,448 +160,25 @@
   <!-- Web app manifest -->
   <!-- <link rel="manifest" href="/favicons/dark-theme/site.webmanifest"> -->
   
-  <!-- Preload critical resources for instant loader display -->
-  <!-- Resource hints for external domains -->
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-  <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <!-- Resource hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Preconnect to Supabase Storage for faster image loading -->
-  <link rel="preconnect" href="https://akeraamxcaazrtvxkbkt.supabase.co">
-  <link rel="dns-prefetch" href="https://akeraamxcaazrtvxkbkt.supabase.co">
-  <!-- Preconnect to Exchange Rate API -->
-  <link rel="preconnect" href="https://v6.exchangerate-api.com">
-  <link rel="dns-prefetch" href="https://v6.exchangerate-api.com">
-  
+  <link rel="preconnect" href="https://ghvpsmkgkunbfgnfocvj.supabase.co">
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com">
+
   <!-- Preload critical resources for LCP -->
   <!-- Preload both desktop and mobile background images for LCP -->
-  <link rel="preload" as="image" href="/lvl_bg.jpg" fetchpriority="high" media="(min-width: 1024px)">
-  <link rel="preload" as="image" href="/backgrounds/bg10-mobile.jpeg" fetchpriority="high" media="(max-width: 1023px)">
+  <link rel="preload" as="image" type="image/webp" href="/lvl_bg.webp" fetchpriority="high" media="(min-width: 768px)">
+  <link rel="preload" as="image" type="image/webp" href="/backgrounds/bg10-mobile.webp" fetchpriority="high" media="(max-width: 767px)">
   
-  <!-- Script to defer all CSS files (including Vite-injected ones) to prevent render blocking -->
-  <script>
-    (function() {
-      // Function to defer CSS loading (exclude Google Fonts and already deferred links)
-      function deferCSS(link) {
-        // Don't defer Google Fonts or links that already have onload handlers
-        if (link.href && (link.href.includes('fonts.googleapis.com') || link.href.includes('fonts.gstatic.com'))) {
-          return; // Skip Google Fonts
-        }
-        if (link.rel === 'stylesheet' && !link.hasAttribute('data-deferred') && !link.onload) {
-          link.setAttribute('data-deferred', 'true');
-          link.media = 'print';
-          link.onload = function() {
-            this.media = 'all';
-            this.onload = null;
-          };
-          // Fallback for browsers that don't support onload on link elements
-          if (!link.onload) {
-            setTimeout(function() {
-              link.media = 'all';
-            }, 0);
-          }
-        }
-      }
-      
-      // Defer existing CSS links
-      var links = document.querySelectorAll('link[rel="stylesheet"]');
-      for (var i = 0; i < links.length; i++) {
-        deferCSS(links[i]);
-      }
-      
-      // Watch for new CSS links added by Vite
-      var observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-          mutation.addedNodes.forEach(function(node) {
-            if (node.nodeName === 'LINK' && node.rel === 'stylesheet') {
-              // Don't defer Google Fonts
-              if (!node.href || (!node.href.includes('fonts.googleapis.com') && !node.href.includes('fonts.gstatic.com'))) {
-                deferCSS(node);
-              }
-            }
-          });
-        });
-      });
-      
-      observer.observe(document.head, {
-        childList: true,
-        subtree: true
-      });
-    })();
-  </script>
   
-  <!-- Stylesheets - Will be deferred by script above -->
   
-  <!-- Optimize font loading - load asynchronously but ensure it loads -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Load fonts asynchronously using media trick to prevent render blocking -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'; this.onload=null;">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   
-  <!-- Defer flag icons CSS -->
   
-  <!-- Google Translate -->
-  <script type="text/javascript">
-    var gtInitialized = false;
-    var gtWidget = null;
-    
-    function googleTranslateElementInit() {
-      gtWidget = new google.translate.TranslateElement({
-        pageLanguage: 'en',
-        includedLanguages: 'en,ru,ro',
-        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-        autoDisplay: false
-      }, 'google_translate_element');
-      
-      // Mark as initialized after a delay
-      setTimeout(function() {
-        gtInitialized = true;
-        console.log('Google Translate initialized');
-      }, 2000);
-    }
-
-    // Global function to change language - improved version
-    function changeLanguage(targetLang) {
-      console.log('changeLanguage called with:', targetLang);
-      
-      if (!gtInitialized) {
-        console.log('Google Translate not initialized yet, retrying...');
-        setTimeout(function() {
-          changeLanguage(targetLang);
-        }, 1000);
-        return;
-      }
-
-      // Get current language from URL or default to 'en'
-      var currentLang = getCookieValue('googtrans') || '/en/en';
-      var newLang = '/en/' + targetLang;
-      
-      console.log('Current language:', currentLang);
-      console.log('Target language:', newLang);
-
-      // Set the cookie directly
-      setCookie('googtrans', newLang);
-      
-      // Reload the page to apply translation
-      window.location.reload();
-    }
-
-    // Helper function to get cookie value
-    function getCookieValue(name) {
-      var value = "; " + document.cookie;
-      var parts = value.split("; " + name + "=");
-      if (parts.length == 2) return parts.pop().split(";").shift();
-      return null;
-    }
-
-    // Helper function to set cookie
-    function setCookie(name, value) {
-      document.cookie = name + "=" + value + "; path=/; domain=" + window.location.hostname;
-    }
-
-    // Remove Google Translate overlay programmatically
-    function removeGoogleTranslateOverlay() {
-      // Remove all banner frames aggressively
-      var bannerFrames = document.querySelectorAll('.goog-te-banner-frame, .goog-te-banner-frame.skiptranslate');
-      bannerFrames.forEach(function(frame) {
-        frame.remove();
-      });
-      
-      // Remove any Google Translate iframes
-      var iframes = document.querySelectorAll('iframe[src*="translate.google"], iframe[src*="translate.goog"], iframe[name*="goog-te"]');
-      iframes.forEach(function(iframe) {
-        iframe.remove();
-      });
-      
-      // Remove floating tab
-      var ftabs = document.querySelectorAll('.goog-te-ftab');
-      ftabs.forEach(function(ftab) {
-        ftab.remove();
-      });
-      
-      // Reset body and html positioning
-      if (document.body) {
-        document.body.style.top = '0px';
-        document.body.style.marginTop = '0px';
-        document.body.style.paddingTop = '0px';
-      }
-      if (document.documentElement) {
-        document.documentElement.style.marginTop = '0px';
-        document.documentElement.style.paddingTop = '0px';
-      }
-      
-      // Remove any divs with Google Translate IDs or classes
-      var gtElements = document.querySelectorAll('div[id*="goog-gt-"], div[class*="goog-te"], div[style*="translate.google"]');
-      gtElements.forEach(function(element) {
-        element.remove();
-      });
-      
-      // Remove any elements positioned at top that might be Google Translate
-      var topElements = document.querySelectorAll('div[style*="position: fixed"][style*="top: 0"]');
-      topElements.forEach(function(element) {
-        if (element.innerHTML && (element.innerHTML.indexOf('translate') !== -1 || element.innerHTML.indexOf('google') !== -1)) {
-          element.remove();
-        }
-      });
-    }
-
-    // Run overlay removal immediately and continuously
-    removeGoogleTranslateOverlay();
-    setInterval(removeGoogleTranslateOverlay, 10);
-    
-    // Also run on page load and DOM changes
-    document.addEventListener('DOMContentLoaded', removeGoogleTranslateOverlay);
-    window.addEventListener('load', removeGoogleTranslateOverlay);
-    
-    // Run immediately when script loads
-    (function() {
-      removeGoogleTranslateOverlay();
-      setTimeout(removeGoogleTranslateOverlay, 100);
-      setTimeout(removeGoogleTranslateOverlay, 500);
-      setTimeout(removeGoogleTranslateOverlay, 1000);
-    })();
-    
-    // Additional aggressive hiding - run before Google Translate loads
-    (function() {
-      // Hide any existing Google Translate elements
-      removeGoogleTranslateOverlay();
-      
-      // Override Google Translate's internal functions
-      if (typeof google !== 'undefined' && google.translate) {
-        // Override the banner creation
-        var originalCreateBanner = google.translate.TranslateElement.prototype.createBanner;
-        if (originalCreateBanner) {
-          google.translate.TranslateElement.prototype.createBanner = function() {
-            // Don't create banner at all
-            return null;
-          };
-        }
-      }
-      
-      // Monitor for Google Translate elements and hide them immediately
-      var observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-          if (mutation.addedNodes) {
-            mutation.addedNodes.forEach(function(node) {
-              if (node.nodeType === 1) {
-                // Check if it's a Google Translate element
-                if (node.className && (
-                  node.className.indexOf('goog-te') !== -1 ||
-                  node.className.indexOf('goog-gt') !== -1
-                )) {
-                  // Hide it immediately
-                  node.style.display = 'none';
-                  node.style.visibility = 'hidden';
-                  node.style.height = '0';
-                  node.style.overflow = 'hidden';
-                  
-                  // Also remove it from DOM
-                  if (node.parentNode) {
-                    node.parentNode.removeChild(node);
-                  }
-                }
-                
-                // Check innerHTML for Google Translate content
-                if (node.innerHTML && (
-                  node.innerHTML.indexOf('translate.google') !== -1 ||
-                  node.innerHTML.indexOf('goog-te') !== -1 ||
-                  node.innerHTML.indexOf('Translated to:') !== -1
-                )) {
-                  node.style.display = 'none';
-                  node.style.visibility = 'hidden';
-                  if (node.parentNode) {
-                    node.parentNode.removeChild(node);
-                  }
-                }
-              }
-            });
-          }
-        });
-      });
-      
-      // Only observe if document.body exists
-      if (document.body) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true
-        });
-      }
-    })();
-    
-
-    
-    // Nuclear option - override Google Translate's banner creation
-    if (typeof google !== 'undefined' && google.translate) {
-      var originalTranslateElement = google.translate.TranslateElement;
-      google.translate.TranslateElement = function(options, element) {
-        // Prevent banner from showing
-        options.autoDisplay = false;
-        options.layout = google.translate.TranslateElement.InlineLayout.SIMPLE;
-        
-        // Call original but immediately hide banner
-        var result = originalTranslateElement.call(this, options, element);
-        
-        // Hide banner immediately after creation
-        setTimeout(function() {
-          removeGoogleTranslateOverlay();
-        }, 0);
-        
-        return result;
-      };
-    }
-
-    // Enhanced multi-language banner hiding
-    function hideAllLanguageBanners() {
-      // Target all possible Google Translate banner elements
-      var selectors = [
-        '.goog-te-banner-frame',
-        '.goog-te-banner-frame.skiptranslate',
-        '.goog-te-ftab',
-        '.goog-te-menu-frame',
-        '.goog-te-balloon-frame',
-        'iframe[name="goog-te-banner-frame"]',
-        'iframe[src*="translate.google"]',
-        'div[style*="position: fixed"][style*="top: 0"]',
-        'div[style*="z-index: 1000"]',
-        'div[style*="z-index: 9999"]',
-        'div[style*="background: white"]',
-        'div[style*="background-color: white"]'
-      ];
-      
-      selectors.forEach(function(selector) {
-        var elements = document.querySelectorAll(selector);
-        elements.forEach(function(element) {
-          if (element.innerHTML && (
-            element.innerHTML.indexOf('translate') !== -1 ||
-            element.innerHTML.indexOf('google') !== -1 ||
-            element.innerHTML.indexOf('goog-te') !== -1 ||
-            element.innerHTML.indexOf('goog-gt') !== -1 ||
-            // English
-            element.innerHTML.indexOf('Translated to:') !== -1 ||
-            element.innerHTML.indexOf('Show original') !== -1 ||
-            element.innerHTML.indexOf('Options') !== -1 ||
-            // Russian
-            element.innerHTML.indexOf('Переведено на:') !== -1 ||
-            element.innerHTML.indexOf('Показать оригинал') !== -1 ||
-            element.innerHTML.indexOf('Параметры') !== -1 ||
-            // Romanian
-            element.innerHTML.indexOf('Tradus în:') !== -1 ||
-            element.innerHTML.indexOf('Arată originalul') !== -1 ||
-            element.innerHTML.indexOf('Opțiuni') !== -1
-          )) {
-            element.style.display = 'none';
-            element.style.visibility = 'hidden';
-            element.style.height = '0';
-            element.style.overflow = 'hidden';
-            if (element.parentNode) {
-              element.parentNode.removeChild(element);
-            }
-          }
-        });
-      });
-    }
-
-    // Run enhanced hiding continuously
-    setInterval(hideAllLanguageBanners, 50);
-
-    // Additional aggressive hiding - run before Google Translate loads
-    (function() {
-      // Hide any existing Google Translate elements
-      removeGoogleTranslateOverlay();
-      
-      // Override Google Translate's internal functions
-      if (typeof google !== 'undefined' && google.translate) {
-        // Override the banner creation
-        var originalCreateBanner = google.translate.TranslateElement.prototype.createBanner;
-        if (originalCreateBanner) {
-          google.translate.TranslateElement.prototype.createBanner = function() {
-            // Don't create banner at all
-            return null;
-          };
-        }
-      }
-      
-      // Monitor for Google Translate elements and hide them immediately
-      var observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-          if (mutation.addedNodes) {
-            mutation.addedNodes.forEach(function(node) {
-              if (node.nodeType === 1) {
-                // Check if it's a Google Translate element
-                if (node.className && (
-                  node.className.indexOf('goog-te') !== -1 ||
-                  node.className.indexOf('goog-gt') !== -1
-                )) {
-                  // Hide it immediately
-                  node.style.display = 'none';
-                  node.style.visibility = 'hidden';
-                  node.style.height = '0';
-                  node.style.overflow = 'hidden';
-                  
-                  // Also remove it from DOM
-                  if (node.parentNode) {
-                    node.parentNode.removeChild(node);
-                  }
-                }
-                
-                // Check innerHTML for Google Translate content
-                if (node.innerHTML && (
-                  node.innerHTML.indexOf('translate.google') !== -1 ||
-                  node.innerHTML.indexOf('goog-te') !== -1 ||
-                  node.innerHTML.indexOf('Translated to:') !== -1
-                )) {
-                  node.style.display = 'none';
-                  node.style.visibility = 'hidden';
-                  if (node.parentNode) {
-                    node.parentNode.removeChild(node);
-                  }
-                }
-              }
-            });
-          }
-        });
-      });
-      
-      // Only observe if document.body exists
-      if (document.body) {
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true
-        });
-      }
-    })();
-  </script>
   
-  <!-- Simple Language Switcher -->
-  <script type="text/javascript">
-    // Simple function to handle language changes
-    function changeLanguage(targetLang) {
-      console.log('Language changed to:', targetLang);
-      
-      // Store language preference
-      localStorage.setItem('selectedLanguage', targetLang);
-      
-      // Update the current language display
-      if (window.updateLanguageDisplay) {
-        window.updateLanguageDisplay(targetLang);
-      }
-    }
-    
-    // Function to get current language
-    function getCurrentLanguage() {
-      return localStorage.getItem('selectedLanguage') || 'ro';
-    }
-    
-    // Set Romanian as default language on page load
-    document.addEventListener('DOMContentLoaded', function() {
-      if (!localStorage.getItem('selectedLanguage')) {
-        localStorage.setItem('selectedLanguage', 'ro');
-      }
-    });
-  </script>
 
   
   <style>
@@ -623,22 +201,84 @@
     }
     
     /* Font will swap in when loaded (font-display: swap in Google Fonts) */
+
+    /* Static hero shown before the app's JavaScript loads (home page only).
+       Mirrors the Hero section so the main image paints immediately. It sits outside #app so React
+       cannot remove it before it paints; the Hero component removes it once its own image has loaded. */
+    #hero-shell { position: absolute; top: 0; left: 0; right: 0; height: 725px; overflow: hidden; background: #111; }
+    #hero-shell img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    #hero-shell::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); }
+    /* Once React's hero (with its own overlay) is on screen, drop this one so they don't stack */
+    #hero-shell.no-overlay::after { display: none; }
+    @media (min-width: 768px) and (max-width: 1023px) { #hero-shell img { top: 25px; } }
+    @media (min-width: 1024px) { #hero-shell img { top: -300px; height: calc(100% + 300px); } }
+
+    /* Intro loader: pure HTML/CSS so it shows instantly; hidden by the script below */
+    .site-loader { position: fixed; inset: 0; z-index: 9999999; display: flex; align-items: center; justify-content: center; background: #0f0f0f; overflow: hidden; transition: opacity 0.4s ease-in-out; }
+    /* Dimmed car photo behind the logo (same image as the home hero, so no extra download) */
+    .site-loader::before { content: ""; position: absolute; inset: 0; background: url(/backgrounds/bg10-mobile.webp) center / cover no-repeat; opacity: 0.4; transform: scale(1); transform-origin: center; backface-visibility: hidden; will-change: transform; animation: site-loader-zoom 4s linear forwards; }
+    .site-loader::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); }
+    .site-loader img { position: relative; z-index: 1; }
+    @media (min-width: 768px) { .site-loader::before { background-image: url(/lvl_bg.webp); } }
+    /* Slow, constant zoom-in. Longer (4s) than the loader is ever visible (max ~3.5s incl. fade), so it never stops or loops on screen */
+    @keyframes site-loader-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
+    .site-loader.is-hidden { opacity: 0; pointer-events: none; }
+    .site-loader img { width: 240px; height: auto; filter: brightness(0) invert(1); }
+    @media (prefers-reduced-motion: reduce) { .site-loader::before { animation: none; transform: none; } }
   </style>
-  <script type="module" crossorigin src="/assets/js/index-CVbpDQkP.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-Vunbo-_2.js">
-  <link rel="modulepreload" crossorigin href="/assets/js/supabase-vendor-CT32RRIR.js">
-  <link rel="stylesheet" crossorigin href="/assets/css/react-vendor-z3gAmpt_.css">
-  <link rel="stylesheet" crossorigin href="/assets/css/index-k4lF190I.css">
+  <script type="module" crossorigin src="/assets/js/index-DxBRU5Fy.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-Aj_-Pm90.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/supabase-vendor-Hz1JSmzP.js">
+  <link rel="stylesheet" crossorigin href="/assets/css/index-DyK1y8r5.css">
 </head>
 
 <body class="font-sans">
+  <div id="site-loader" class="site-loader" aria-hidden="true"><img src="/logo.png" alt="" width="480" height="113"></div>
+  <script>
+    // First-load loader (page changes inside the app use RouteLoader.tsx). Never on admin/dashboard.
+    // Fades out when the hero image is ready (min 0.5s so it doesn't flash, max 3s).
+    (function () {
+      var loader = document.getElementById('site-loader');
+      if (!loader) return;
+      var path = window.location.pathname;
+      if (path.indexOf('/admin') === 0 || path.indexOf('/dashboard') === 0) {
+        loader.parentNode.removeChild(loader);
+        return;
+      }
+      var start = Date.now(), done = false;
+      function hide() {
+        if (done) return;
+        done = true;
+        setTimeout(function () {
+          loader.classList.add('is-hidden');
+          setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 450);
+        }, Math.max(0, 500 - (Date.now() - start)));
+      }
+      setTimeout(hide, 3000);
+      document.addEventListener('DOMContentLoaded', function () {
+        var img = document.querySelector('#hero-shell img');
+        if (!img || img.complete) return hide();
+        img.addEventListener('load', hide);
+        img.addEventListener('error', hide);
+      });
+    })();
+  </script>
+  <div id="hero-shell" aria-hidden="true"><picture><source media="(min-width: 768px)" srcset="/lvl_bg.webp" type="image/webp"><img src="/backgrounds/bg10-mobile.webp" alt="" width="768" height="1024" fetchpriority="high"></picture></div>
   <div id="app"></div>
+  <script>
+    // The static hero only belongs on the home page (GitHub Pages deep links arrive as "/?/path")
+    (function () {
+      var l = window.location;
+      if (l.pathname !== '/' || l.search.indexOf('?/') === 0) {
+        var shell = document.getElementById('hero-shell');
+        if (shell) shell.parentNode.removeChild(shell);
+      }
+    })();
+  </script>
   <div id="modal-root"></div>
   
 
   
-  <!-- EmailJS - Deferred -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
 </body>
 
 </html>
