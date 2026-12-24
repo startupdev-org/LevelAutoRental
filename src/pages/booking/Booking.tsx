@@ -137,7 +137,7 @@ export const Booking: React.FC = () => {
         {/* Step Content */}
         <motion.div
           key={currentStep}
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 8 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.3 }}
@@ -223,7 +223,6 @@ export const Booking: React.FC = () => {
                   {[1, 2, 3, 4].map((car) => (
                     <motion.div
                       key={car}
-                      whileHover={{ scale: 1.02 }}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-colors ${bookingData.selectedCar === `car-${car}`
                         ? 'border-theme-500 bg-theme-50'
                         : 'border-gray-200 hover:border-gray-300'

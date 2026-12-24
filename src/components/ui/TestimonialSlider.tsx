@@ -85,7 +85,7 @@ const TestimonialCard = ({ review }: { review: Testimonial }) => {
                       src={src}
                       alt={`${review.userName} review photo ${index + 1}`}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
                     />
                     {showMore && (
                       <div className="absolute inset-0 bg-black/55 flex items-center justify-center">

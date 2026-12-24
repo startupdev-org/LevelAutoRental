@@ -726,85 +726,21 @@ export const CarCard: React.FC<CarCardProps> = React.memo(({ car }) => {
                     >
                         <motion.div
                             animate={{
-                                scale: isAnimating ? [1, 1.5, 1.2, 1] : 1,
-                                rotate: isAnimating ? [0, -10, 10, -5, 5, 0] : 0,
+                                scale: isAnimating ? [1, 1.18, 1] : 1,
                             }}
                             transition={{
-                                duration: 0.6,
-                                ease: "easeOut",
+                                duration: 0.35,
+                                ease: [0.22, 1, 0.36, 1],
                             }}
                             className="relative"
                         >
                             {React.createElement(BiSolidHeart as any, {
                                 className: `transition-all duration-300 ${isFavorite
                                     ? 'w-6 h-6 text-red-500'
-                                    : 'w-6 h-6 text-gray-400 group-hover/heart:text-gray-200 group-hover/heart:scale-110 group-hover/heart:drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]'
+                                    : 'w-6 h-6 text-gray-400 group-hover/heart:text-gray-200'
                                     }`
                             })}
 
-                            {/* Particle effect when liked */}
-                            <AnimatePresence>
-                                {isAnimating && isFavorite && (
-                                    <>
-                                        {[...Array(8)].map((_, i) => (
-                                            <motion.div
-                                                key={i}
-                                                initial={{
-                                                    opacity: 1,
-                                                    scale: 0,
-                                                    x: 0,
-                                                    y: 0
-                                                }}
-                                                animate={{
-                                                    opacity: [1, 1, 0],
-                                                    scale: [0, 1, 0.5],
-                                                    x: Math.cos((i * Math.PI * 2) / 8) * 30,
-                                                    y: Math.sin((i * Math.PI * 2) / 8) * 30,
-                                                }}
-                                                exit={{ opacity: 0, scale: 0 }}
-                                                transition={{
-                                                    duration: 0.6,
-                                                    delay: i * 0.05,
-                                                    ease: "easeOut"
-                                                }}
-                                                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                                            >
-                                                <motion.div
-                                                    className="w-2 h-2 bg-red-500 rounded-full"
-                                                    animate={{
-                                                        scale: [0, 1, 0],
-                                                    }}
-                                                />
-                                            </motion.div>
-                                        ))}
-                                    </>
-                                )}
-                            </AnimatePresence>
-
-                            {/* Ripple effect */}
-                            <AnimatePresence>
-                                {isAnimating && (
-                                    <motion.div
-                                        initial={{
-                                            scale: 0,
-                                            opacity: 0.6
-                                        }}
-                                        animate={{
-                                            scale: 2.5,
-                                            opacity: 0
-                                        }}
-                                        exit={{
-                                            scale: 0,
-                                            opacity: 0
-                                        }}
-                                        transition={{
-                                            duration: 0.6,
-                                            ease: "easeOut"
-                                        }}
-                                        className="absolute inset-0 -m-3 rounded-full border-2 border-red-400 pointer-events-none"
-                                    />
-                                )}
-                            </AnimatePresence>
                         </motion.div>
                     </div>
                 </div>

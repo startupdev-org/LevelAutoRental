@@ -15,6 +15,7 @@ import { Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
 import { LiaCarSideSolid } from 'react-icons/lia';
 import { supabase, supabaseAdmin } from '../../../../lib/supabase';
+import { compressImage } from '../../../../utils/image/compressImage';
 import { useExchangeRates } from '../../../../hooks/useExchangeRates';
 
 interface CarFormModalProps {
@@ -189,12 +190,15 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
                 const fileName = `${modelPart}-main.jpg`;
                 const filePath = `${folderName}/${fileName}`;
 
+                // Shrink the photo before upload (max 1920px, JPEG quality 75%)
+                const fileToUpload = await compressImage(file);
+
                 // Upload to Supabase storage (try regular client first, fallback to admin)
                 let uploadData, uploadError;
                 try {
                     const result = await supabase.storage
                         .from('cars')
-                        .upload(filePath, file, {
+                        .upload(filePath, fileToUpload, {
                             cacheControl: '3600',
                             upsert: true // Replace if exists
                         });
@@ -205,7 +209,7 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
                     console.warn('Regular client upload failed, trying admin client:', regularError);
                     const adminResult = await supabaseAdmin.storage
                         .from('cars')
-                        .upload(filePath, file, {
+                        .upload(filePath, fileToUpload, {
                             cacheControl: '3600',
                             upsert: true // Replace if exists
                         });
@@ -255,12 +259,15 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
             const fileName = `${modelPart}-main.jpg`;
             const filePath = `${folderName}/${fileName}`;
 
+            // Shrink the photo before upload (max 1920px, JPEG quality 75%)
+            const fileToUpload = await compressImage(pendingImageFile);
+
             // Upload to Supabase storage (try regular client first, fallback to admin)
             let uploadData, uploadError;
             try {
                 const result = await supabase.storage
                     .from('cars')
-                    .upload(filePath, pendingImageFile, {
+                    .upload(filePath, fileToUpload, {
                         cacheControl: '3600',
                         upsert: true // Replace if exists
                     });
@@ -271,7 +278,7 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
                 console.warn('Regular client upload failed, trying admin client:', regularError);
                 const adminResult = await supabaseAdmin.storage
                     .from('cars')
-                    .upload(filePath, pendingImageFile, {
+                    .upload(filePath, fileToUpload, {
                         cacheControl: '3600',
                         upsert: true // Replace if exists
                     });

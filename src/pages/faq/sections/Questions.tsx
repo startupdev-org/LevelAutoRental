@@ -167,7 +167,6 @@ export const Questions: React.FC = () => {
                                     <motion.div
                                         key={item.id}
                                         className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 group"
-                                        whileHover={{ y: -2 }}
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.3 }}
@@ -182,8 +181,6 @@ export const Questions: React.FC = () => {
                                             <div className="flex-shrink-0">
                                                 <motion.div 
                                                     className={`w-10 h-10 rounded-full bg-gray-100 group-hover:bg-red-100 flex items-center justify-center transition-all duration-300 ${activeItem === item.id ? 'bg-red-100' : ''}`}
-                                                    whileHover={{ scale: 1.1 }}
-                                                    whileTap={{ scale: 0.95 }}
                                                 >
                                                     <ChevronDown
                                                         className={`w-5 h-5 text-gray-600 group-hover:text-red-600 transition-all duration-300 ${activeItem === item.id ? 'rotate-180 text-red-600' : ''}`}
@@ -248,8 +245,6 @@ export const Questions: React.FC = () => {
                 >
                     <motion.div
                         className="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gray-100 max-w-4xl w-full relative overflow-hidden"
-                        whileHover={{ y: -5, boxShadow: "0 25px 50px rgba(0,0,0,0.15)" }}
-                        transition={{ type: "spring", stiffness: 300 }}
                     >
                         {/* Background Pattern */}
                         <div className="absolute inset-0 opacity-5">
@@ -277,23 +272,19 @@ export const Questions: React.FC = () => {
                             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                 <motion.button
                                     className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-xl font-semibold shadow-lg transition-all duration-300 flex items-center justify-center gap-3 group"
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
                                     onClick={() => navigate('/contact')}
                                 >
-                                    <Mail className="w-5 h-5 group-hover:animate-pulse" />
+                                    <Mail className="w-5 h-5" />
                                     {t('pages.faq.contact.contact-support')}
                                 </motion.button>
                                 <motion.button
                                     className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-4 rounded-xl font-semibold border border-gray-200 transition-all duration-300 flex items-center justify-center gap-3 group"
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
                                     onClick={() => {
                                         trackContact('phone');
                                         window.open('tel:+37362000112', '_self');
                                     }}
                                 >
-                                    {BiSolidPhoneCall({ className: "w-5 h-5 group-hover:animate-pulse" })}
+                                    {BiSolidPhoneCall({ className: "w-5 h-5" })}
                                     {t('pages.faq.contact.call-us')}
                                 </motion.button>
                             </div>

@@ -16,6 +16,7 @@ import { fetchImagesByCarName } from '../../../../lib/db/cars/cars';
 import { Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
 import { supabase, supabaseAdmin } from '../../../../lib/supabase';
+import { compressImage } from '../../../../utils/image/compressImage';
 
 export interface CarDetailsEditViewProps {
     car: CarType;
@@ -219,12 +220,15 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
             const fileName = `${modelPart}-main.jpg`;
             const filePath = `${folderName}/${fileName}`;
 
+            // Shrink the photo before upload (max 1920px, JPEG quality 75%)
+            const fileToUpload = await compressImage(file);
+
             // Upload to Supabase storage (try regular client first, fallback to admin)
             let uploadData, uploadError;
             try {
                 const result = await supabase.storage
                     .from('cars')
-                    .upload(filePath, file, {
+                    .upload(filePath, fileToUpload, {
                         cacheControl: '3600',
                         upsert: true // Replace if exists
                     });
@@ -235,7 +239,7 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
                 console.warn('Regular client upload failed, trying admin client:', regularError);
                 const adminResult = await supabaseAdmin.storage
                     .from('cars')
-                    .upload(filePath, file, {
+                    .upload(filePath, fileToUpload, {
                         cacheControl: '3600',
                         upsert: true // Replace if exists
                     });
@@ -295,10 +299,13 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
             const fileName = `${modelPart}-${nextNumber}.jpg`;
             const filePath = `${folderName}/${fileName}`;
 
+            // Shrink the photo before upload (max 1920px, JPEG quality 75%)
+            const fileToUpload = await compressImage(file);
+
             // Upload to Supabase storage
             const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
                 .from('cars')
-                .upload(filePath, file, {
+                .upload(filePath, fileToUpload, {
                     cacheControl: '3600',
                     upsert: false
                 });

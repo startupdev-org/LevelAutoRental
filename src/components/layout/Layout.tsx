@@ -2,22 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer';
 import { Header } from './Header';
-import Loader from './Loader';
 import { FloatingContact } from '../ui/FloatingContact';
 import { CookieConsentBanner } from '../ui/CookieConsentBanner';
+import { RouteLoader } from './RouteLoader';
 import { Toaster } from 'sonner';
 
 interface LayoutProps {
   children: React.ReactNode;
-  initialLoading?: boolean;
 }
 
-export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false }) => {
+export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
-  const [isPageTransitioning, setIsPageTransitioning] = useState(false);
-  const [showLoader, setShowLoader] = useState(false);
-  const [showContent, setShowContent] = useState(true);
-  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [canShowCookieBanner, setCanShowCookieBanner] = useState(false);
 
   // Check if current route is an auth page, admin page, or dashboard page
@@ -26,46 +21,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
   const isDashboardPage = location.pathname.startsWith('/dashboard');
 
   useEffect(() => {
-    // Hide content immediately and show loader
-    setShowContent(false);
-    setShowLoader(true);
-    setIsPageTransitioning(false); // Start with opacity 100
-
-    // Show content again when loader starts fading (to prevent flash)
-    const showContentTimer = setTimeout(() => {
-      setShowContent(true);
-    }, 200); // Show content after a brief delay to ensure loader is visible
-
-    // Start fade out after holding for a smoother experience (matching initial loader)
-    const fadeTimer = setTimeout(() => {
-      setIsPageTransitioning(true); // Start fade out
-    }, 1500);
-
-    // Hide loader after fade completes
-    const hideTimer = setTimeout(() => {
-      setShowLoader(false);
-    }, 1800); // 1500ms + 300ms fade duration
-
-    return () => {
-      clearTimeout(showContentTimer);
-      clearTimeout(fadeTimer);
-      clearTimeout(hideTimer);
-    };
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!initialLoading && !showLoader && !initialLoadComplete) {
-      setInitialLoadComplete(true);
-    }
-  }, [initialLoading, showLoader, initialLoadComplete]);
-
-  useEffect(() => {
-    if (!initialLoadComplete || isAdminPage || canShowCookieBanner) return;
+    if (isAdminPage || canShowCookieBanner) return;
     const timer = setTimeout(() => {
       setCanShowCookieBanner(true);
     }, 5000);
     return () => clearTimeout(timer);
-  }, [initialLoadComplete, isAdminPage, canShowCookieBanner]);
+  }, [isAdminPage, canShowCookieBanner]);
 
   return (
     <>
@@ -85,9 +46,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
       />
       )}
       
-      {/* Show loader during page transitions - overlays on top with high z-index */}
-      {showLoader && <Loader isTransitioning={isPageTransitioning} />}
-      
+      {/* Logo overlay for 0.5s on every page change */}
+      <RouteLoader />
+
       {/* Skip to content link for accessibility */}
       <a
         href="#main-content"
@@ -99,22 +60,20 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
       {/* Content is conditionally rendered based on showContent state */}
       <div className="min-h-screen flex flex-col bg-gray-50">
         <Header />
-        {showContent && (
-          <main
-            id="main-content"
-            className="flex-1"
-            tabIndex={-1}
-          >
-            {children}
-          </main>
-        )}
+        <main
+          id="main-content"
+          className="flex-1"
+          tabIndex={-1}
+        >
+          {children}
+        </main>
         {!isAuthPage && !isDashboardPage && <Footer />}
       </div>
       
       {/* Floating Contact Component - Hidden on admin and dashboard pages */}
       {!isAdminPage && !isDashboardPage && <FloatingContact />}
 
-      {/* Cookie Consent Banner - Hidden on admin pages; appears 5s after initial load */}
+      {/* Cookie Consent Banner - Hidden on admin pages; appears 5s after the site opens */}
       {!isAdminPage && <CookieConsentBanner readyToAutoShow={canShowCookieBanner} />}
     </>
   );

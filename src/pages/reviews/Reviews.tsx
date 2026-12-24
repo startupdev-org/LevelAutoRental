@@ -85,32 +85,9 @@ export const Reviews: React.FC = () => {
             {/* Reviews Grid Section */}
             <section className="py-20 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden font-montserrat">
                 {/* Background decorative elements */}
-                <div className="absolute inset-0 overflow-hidden">
-                    <motion.div
-                        animate={{
-                            scale: [1, 1.1, 1],
-                            opacity: [0.1, 0.2, 0.1],
-                        }}
-                        transition={{
-                            duration: 8,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                        }}
-                        className="absolute -top-20 -right-20 w-80 h-80 bg-red-100 rounded-full blur-3xl"
-                    />
-                    <motion.div
-                        animate={{
-                            scale: [1, 1.2, 1],
-                            opacity: [0.05, 0.15, 0.05],
-                        }}
-                        transition={{
-                            duration: 10,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                            delay: 2
-                        }}
-                        className="absolute -bottom-20 -left-20 w-96 h-96 bg-red-200 rounded-full blur-3xl"
-                    />
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute -top-20 -right-20 w-80 h-80 bg-red-100 rounded-full blur-3xl opacity-15" />
+                    <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-red-200 rounded-full blur-3xl opacity-10" />
                 </div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -176,20 +153,12 @@ export const Reviews: React.FC = () => {
                         {reviews.map((review, index) => (
                             <motion.div
                                 key={review.id}
-                                initial={{ opacity: 0, y: 20 }}
+                                initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
-                                    duration: 0.3,
-                                    delay: index * 0.05,
-                                    ease: "easeOut"
-                                }}
-                                whileHover={{
-                                    y: -12,
-                                    scale: 1.03,
-                                    transition: { 
-                                        duration: 0.4,
-                                        ease: [0.25, 0.46, 0.45, 0.94] // Custom cubic-bezier for smooth animation
-                                    }
+                                    duration: 0.45,
+                                    delay: Math.min(index, 8) * 0.04,
+                                    ease: [0.22, 1, 0.36, 1]
                                 }}
                                 className="w-full break-inside-avoid mb-6"
                             >
@@ -211,8 +180,6 @@ export const Reviews: React.FC = () => {
                         </p>
                         <motion.button
                             className="bg-red-600 hover:bg-red-700 text-white px-10 py-4 rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-300"
-                            whileHover={{ scale: 1.05, y: -2 }}
-                            whileTap={{ scale: 0.95 }}
                             onClick={() => navigate('/cars')}
                         >
                             {t('pages.reviews.cta.button')}

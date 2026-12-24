@@ -1,16 +1,22 @@
 import { Variants } from 'framer-motion';
 
+/**
+ * Site-wide motion language: short distances, no overshoot, a single calm ease-out curve.
+ * (The old fadeInUp travelled 60px on a curve that first pulled backwards - that jerk read as cheap.)
+ */
+export const premiumEase = [0.22, 1, 0.36, 1] as const;
+
 export const fadeInUp: Variants = {
   initial: {
     opacity: 0,
-    y: 60
+    y: 16
   },
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.6,
-      ease: [0.6, -0.05, 0.01, 0.99]
+      duration: 0.5,
+      ease: premiumEase
     }
   }
 };
@@ -19,7 +25,7 @@ export const staggerContainer: Variants = {
   initial: {},
   animate: {
     transition: {
-      staggerChildren: 0.1
+      staggerChildren: 0.06
     }
   }
 };
