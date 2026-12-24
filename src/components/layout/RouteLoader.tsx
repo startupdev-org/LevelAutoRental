@@ -21,7 +21,10 @@ export const RouteLoader: React.FC = () => {
   useLayoutEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
-    if (pathname.startsWith('/admin') || pathname.startsWith('/dashboard')) {
+    // No loader when opening the Cars list or a car's details page (/cars, /cars/, /cars/:id):
+    // browsing the fleet should feel instant. Matches the first-load rule in index.html.
+    const isCarsSection = pathname === '/cars' || pathname.startsWith('/cars/');
+    if (pathname.startsWith('/admin') || pathname.startsWith('/dashboard') || isCarsSection) {
       setPhase('hidden');
       return;
     }
