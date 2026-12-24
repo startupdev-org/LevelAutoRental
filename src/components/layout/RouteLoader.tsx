@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SHOW_MS = 500; // how long the logo stays fully visible
+const SHOW_MS = 1000; // how long the logo stays fully visible
 const FADE_MS = 400; // must match the .site-loader opacity transition in index.html
 
 /**
