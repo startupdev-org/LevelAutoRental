@@ -5,20 +5,11 @@ import { Header } from './Header';
 import Loader from './Loader';
 import { FloatingContact } from '../ui/FloatingContact';
 import { CookieConsentBanner } from '../ui/CookieConsentBanner';
-import { LanguageCurrencyModal } from '../modals/LanguageCurrencyModal';
 import { Toaster } from 'sonner';
 
 interface LayoutProps {
   children: React.ReactNode;
   initialLoading?: boolean;
-}
-
-function hasCompletedLanguageCurrencySetup(): boolean {
-  try {
-    return typeof window !== 'undefined' && window.localStorage.getItem('languageCurrencySetupCompleted') === 'true';
-  } catch {
-    return false;
-  }
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false }) => {
@@ -27,8 +18,6 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
   const [showLoader, setShowLoader] = useState(false);
   const [showContent, setShowContent] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
-  const [setupDone, setSetupDone] = useState<boolean>(() => hasCompletedLanguageCurrencySetup());
-  const [showLanguageCurrencyModal, setShowLanguageCurrencyModal] = useState(false);
   const [canShowCookieBanner, setCanShowCookieBanner] = useState(false);
 
   // Check if current route is an auth page, admin page, or dashboard page
@@ -71,20 +60,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
   }, [initialLoading, showLoader, initialLoadComplete]);
 
   useEffect(() => {
-    if (!initialLoadComplete || isAdminPage || setupDone) return;
-    const timer = setTimeout(() => {
-      setShowLanguageCurrencyModal(true);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [initialLoadComplete, isAdminPage, setupDone]);
-
-  useEffect(() => {
-    if (!initialLoadComplete || !setupDone || isAdminPage || canShowCookieBanner) return;
+    if (!initialLoadComplete || isAdminPage || canShowCookieBanner) return;
     const timer = setTimeout(() => {
       setCanShowCookieBanner(true);
     }, 5000);
     return () => clearTimeout(timer);
-  }, [initialLoadComplete, setupDone, isAdminPage, canShowCookieBanner]);
+  }, [initialLoadComplete, isAdminPage, canShowCookieBanner]);
 
   return (
     <>
@@ -133,18 +114,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, initialLoading = false
       {/* Floating Contact Component - Hidden on admin and dashboard pages */}
       {!isAdminPage && !isDashboardPage && <FloatingContact />}
 
-      {/* Language & Currency Selector Modal - Shown first on initial visit */}
-      {!isAdminPage && (
-        <LanguageCurrencyModal
-          isOpen={showLanguageCurrencyModal}
-          onClose={() => {
-            setShowLanguageCurrencyModal(false);
-            setSetupDone(true);
-          }}
-        />
-      )}
-
-      {/* Cookie Consent Banner - Hidden on admin pages; appears 5s after language/currency selection */}
+      {/* Cookie Consent Banner - Hidden on admin pages; appears 5s after initial load */}
       {!isAdminPage && <CookieConsentBanner readyToAutoShow={canShowCookieBanner} />}
     </>
   );
