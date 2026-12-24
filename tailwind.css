@@ -261,3 +261,30 @@ body {
 .fi-ro { background-image: url(/flags/ro.svg); }
 .fi-ru { background-image: url(/flags/ru.svg); }
 .fi-gb { background-image: url(/flags/gb.svg); }
+
+/* Loading placeholders: soft gray blocks with a very slow shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #eceef1;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* Photos fade in once loaded instead of popping in */
+.img-fade { opacity: 0; transition: opacity 0.7s cubic-bezier(0.33, 1, 0.68, 1); }
+.img-fade.is-loaded { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+  .img-fade { transition: none; }
+}

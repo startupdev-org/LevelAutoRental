@@ -40,6 +40,10 @@ import { useTranslation } from 'react-i18next';
 import { formatPrice, getSelectedCurrency } from '../../../utils/currency';
 import { convertPrice } from '../../../utils/car/pricing';
 import { carStatusPublicLabel } from '../../../utils/carStatusPublicLabel';
+import { CarDetailsSkeleton } from '../../../components/ui/Skeletons';
+
+// Cars already opened during this visit (with their photos), so going back to one is instant
+const carDetailsCache = new Map<string, Car>();
 
 export const CarDetails: React.FC = () => {
     const { carId } = useParams<{ carId: string }>();
@@ -62,8 +66,8 @@ export const CarDetails: React.FC = () => {
 
 
     // ───── STATE ─────
-    const [car, setCar] = useState<Car | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [car, setCar] = useState<Car | null>(() => (carId && carDetailsCache.get(carId)) || null);
+    const [loading, setLoading] = useState(() => !(carId && carDetailsCache.has(carId)));
     const [selectedImage, setSelectedImage] = useState<string | undefined>();
     const [isFavorite, setIsFavorite] = useState(false);
 
@@ -415,6 +419,13 @@ export const CarDetails: React.FC = () => {
             return;
         }
 
+        const cachedCar = carDetailsCache.get(carId);
+        if (cachedCar) {
+            setCar(cachedCar);
+            setLoading(false);
+            return;
+        }
+
         const fetchCar = async () => {
             setLoading(true);
             try {
@@ -439,6 +450,7 @@ export const CarDetails: React.FC = () => {
                     photo_gallery: photoGallery.length > 0 ? photoGallery : fetchedCar.photo_gallery,
                 };
 
+                carDetailsCache.set(carId, carWithImages);
                 setCar(carWithImages);
             } catch (error) {
                 console.error('Error fetching car:', error);
@@ -942,29 +954,8 @@ export const CarDetails: React.FC = () => {
     }
 
     if (loading) {
-        // Show loading state while fetching car data
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 py-20">
-                <motion.div
-                    className="text-center py-16 px-4"
-                    initial={{ opacity: 1, y: 0 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                >
-                    <div className="max-w-md mx-auto">
-                        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-theme-500 to-theme-600 flex items-center justify-center shadow-lg">
-                            <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-                        </div>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                            Se încarcă mașina...
-                        </h3>
-                        <p className="text-gray-600">
-                            Te rugăm să aștepți în timp ce pregătim detaliile mașinii
-                        </p>
-                    </div>
-                </motion.div>
-            </div>
-        );
+        // Placeholder that mirrors the page layout while the car loads
+        return <CarDetailsSkeleton />;
     }
 
     // rental calculation, etc.
@@ -1021,14 +1012,7 @@ export const CarDetails: React.FC = () => {
     // const gallery = (car?.photo_gallery ?? [car?.image_url]).filter(Boolean);
 
     if (!car) {
-        return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="w-16 h-16 mx-auto mb-4 border-4 border-theme-500 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-gray-600">Se încarcă mașina...</p>
-                </div>
-            </div>
-        );
+        return <CarDetailsSkeleton />;
     }
 
     const transmissionValue = car.transmission?.trim() || '';
@@ -1040,7 +1024,13 @@ export const CarDetails: React.FC = () => {
     );
 
     return (
-        <div id='individual-car-page' className="min-h-screen bg-gray-50">
+        <motion.div
+            id='individual-car-page'
+            className="min-h-screen bg-gray-50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, ease: [0.33, 1, 0.68, 1] }}
+        >
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 mt-20">
                 {/* Main Layout */}
                 <div className="flex flex-col lg:grid lg:grid-cols-[1fr_460px] gap-12">
@@ -3545,6 +3535,6 @@ export const CarDetails: React.FC = () => {
                 </AnimatePresence>,
                 document.body
             )}
-        </div>
+        </motion.div>
     );
 };

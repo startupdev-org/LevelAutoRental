@@ -24,6 +24,13 @@ interface CarCardProps {
     car: Car;
 }
 
+// Photos fade in when loaded (see .img-fade in tailwind.css). Images already in the browser
+// cache are marked immediately so they never flash.
+const markLoaded = (event: React.SyntheticEvent<HTMLImageElement>) => event.currentTarget.classList.add('is-loaded');
+const markLoadedIfComplete = (img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth > 0) img.classList.add('is-loaded');
+};
+
 export const CarCard: React.FC<CarCardProps> = React.memo(({ car }) => {
     const { t } = useTranslation();
     const { selectedCurrency, eur, usd } = useExchangeRates();
@@ -427,7 +434,9 @@ export const CarCard: React.FC<CarCardProps> = React.memo(({ car }) => {
                                                 width={400}
                                                 height={224}
                                                 loading="lazy"
-                                                className="w-full h-full object-cover object-center bg-gray-100"
+                                                className="img-fade w-full h-full object-cover object-center bg-gray-100"
+                                ref={markLoadedIfComplete}
+                                onLoad={markLoaded}
                                                 onError={() => {
                                                     // Handle individual gallery image errors
                                                     // Could implement more sophisticated error handling here
@@ -468,7 +477,9 @@ export const CarCard: React.FC<CarCardProps> = React.memo(({ car }) => {
                                     width={400}
                                     height={224}
                                     loading="lazy"
-                                    className="w-full h-full object-cover object-center bg-gray-100"
+                                    className="img-fade w-full h-full object-cover object-center bg-gray-100"
+                                ref={markLoadedIfComplete}
+                                onLoad={markLoaded}
                                     onError={handleImageError}
                                 />
                             ) : (
