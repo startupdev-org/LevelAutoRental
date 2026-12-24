@@ -717,7 +717,7 @@ export const CarCard: React.FC<CarCardProps> = React.memo(({ car }) => {
 
                     {/* Favorite Heart Icon - Top Right */}
                     <div
-                        className={`absolute top-3 right-3 z-10 group/heart transition-opacity duration-300 cursor-pointer ${isFavorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                        className={`absolute top-3 right-3 z-10 group/heart transition-opacity duration-300 cursor-pointer ${isFavorite ? 'opacity-100' : 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100'
                             }`}
                         onClick={(e) => {
                             e.stopPropagation();

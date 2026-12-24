@@ -358,7 +358,7 @@ export const Hero: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <button
-                  className="px-8 py-4 bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl shadow-lg shadow-black/20 transition-colors duration-200 flex items-center justify-center gap-2"
+                  className="h-14 px-8 border-2 border-transparent bg-theme-500 hover:bg-theme-600 text-white font-semibold rounded-2xl shadow-lg shadow-black/20 transition-colors duration-200 inline-flex items-center justify-center gap-2"
                   onClick={() => {
                     trackContact('phone');
                     window.open('tel:+37362000112', '_self');
@@ -368,7 +368,7 @@ export const Hero: React.FC = () => {
                   {t('hero.start')}
                 </button>
                 <button
-                  className="px-10 py-4 border-2 border-white/80 hover:border-white text-white font-semibold rounded-2xl transition-colors duration-200 bg-white/10 hover:bg-white/20 backdrop-blur-sm"
+                  className="h-14 px-10 border-2 border-white/80 hover:border-white text-white font-semibold rounded-2xl transition-colors duration-200 bg-white/10 hover:bg-white/20 backdrop-blur-sm inline-flex items-center justify-center"
                   onClick={() => navigate('/cars')}
                 >
                   {t('hero.seeCars')}

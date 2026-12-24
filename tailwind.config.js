@@ -1,4 +1,10 @@
 module.exports = {
+  // Apply hover: styles only on devices that really hover (mouse/trackpad). On phones, a hover
+  // style that reveals something makes iOS Safari treat the first tap as "hover" and swallow
+  // the click, so buttons need two taps.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./src/**/*.{html,js,ts,jsx,tsx}",
     "app/**/*.{ts,tsx}",
