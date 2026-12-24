@@ -1496,12 +1496,13 @@
         "confirm": "Confirmă"
     },
     "cookieConsent": {
-        "title": "Cookie-uri de publicitate",
-        "description": "Utilizăm cookie-uri doar cu acordul dvs. pentru a vă îmbunătăți experiența. Puteți refuza sau modifica alegerea oricând.",
+        "title": "Folosim cookie-uri",
+        "description": "Folosim cookie-uri, inclusiv Meta Pixel, pentru a îmbunătăți site-ul și reclamele noastre. Continuând navigarea, sunteți de acord cu utilizarea lor.",
         "accept": "Acceptă",
+        "ok": "Am înțeles",
         "refuse": "Refuză",
         "learnMore": "Află mai multe",
-        "managePreferences": "Preferințe cookie-uri",
+        "managePreferences": "Cookie-uri",
         "statusAccepted": "Alegerea curentă: Acceptat",
         "statusRefused": "Alegerea curentă: Refuzat"
     }

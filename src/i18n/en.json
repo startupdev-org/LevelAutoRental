@@ -928,12 +928,13 @@
         "confirm": "Confirm"
     },
     "cookieConsent": {
-        "title": "Advertising Cookies",
-        "description": "We use cookies only with your consent to improve your experience. You can refuse or change your choice at any time.",
+        "title": "We use cookies",
+        "description": "We use cookies, including Meta Pixel, to improve the site and our ads. By continuing to browse, you agree to their use.",
         "accept": "Accept",
+        "ok": "I understand",
         "refuse": "Refuse",
         "learnMore": "Learn more",
-        "managePreferences": "Cookie preferences",
+        "managePreferences": "Cookies",
         "statusAccepted": "Current choice: Accepted",
         "statusRefused": "Current choice: Refused"
     },
