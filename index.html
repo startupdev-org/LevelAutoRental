@@ -234,13 +234,15 @@
 <body class="font-sans">
   <div id="site-loader" class="site-loader" aria-hidden="true"><img src="/logo.png" alt="" width="480" height="113"></div>
   <script>
-    // First-load loader (page changes inside the app use RouteLoader.tsx). Never on admin/dashboard.
+    // First-load loader (page changes inside the app use RouteLoader.tsx).
     // Fades out when the hero image is ready (min 1s, max 3s).
     (function () {
       var loader = document.getElementById('site-loader');
       if (!loader) return;
       var path = window.location.pathname;
-      if (path.indexOf('/admin') === 0 || path.indexOf('/dashboard') === 0) {
+      // Skipped on admin/dashboard and on the Cars pages (/cars, /cars/:id, incl. GitHub Pages "/?/cars" deep links)
+      var deep = window.location.search.indexOf('?/cars') === 0;
+      if (path.indexOf('/admin') === 0 || path.indexOf('/dashboard') === 0 || path === '/cars' || path.indexOf('/cars/') === 0 || deep) {
         loader.parentNode.removeChild(loader);
         return;
       }
