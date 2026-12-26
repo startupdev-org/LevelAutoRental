@@ -1,9 +1,29 @@
 import react from "@vitejs/plugin-react";
 import tailwind from "tailwindcss";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+
+// Values that are baked into the site at build time and must never be empty in a build.
+// (A deploy built without VITE_META_PIXEL_ID silently turned the Meta Pixel off.)
+const REQUIRED_BUILD_ENV = [
+  "VITE_META_PIXEL_ID",
+  "VITE_SUPABASE_URL",
+  "VITE_SUPABASE_ANON_KEY",
+];
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, mode }) => {
+  if (command === "build") {
+    const env = loadEnv(mode, process.cwd(), "VITE_");
+    const missing = REQUIRED_BUILD_ENV.filter((name) => !(env[name] || "").trim());
+    if (missing.length) {
+      throw new Error(
+        `Build stopped: missing required environment variable(s): ${missing.join(", ")}.\n` +
+          `Add them to .env (or the build environment) before building/deploying.`
+      );
+    }
+  }
+
+  return {
   plugins: [react()],
   base: "/", // Root path
   css: {
@@ -50,4 +70,5 @@ export default defineConfig({
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
   },
+};
 });
