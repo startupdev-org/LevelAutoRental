@@ -5,7 +5,6 @@ import {
     ArrowRight,
     Mail,
     Car,
-    Search,
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
@@ -19,6 +18,7 @@ import { OrderDisplay } from "../../../types";
 import { cars } from "../../../data/cars";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
+import { TableSearch } from "../../admin/components/TableToolbar";
 import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../../utils/currency";
 import { useExchangeRates } from "../../../hooks/useExchangeRates";
@@ -222,72 +222,16 @@ export const UsersPage: React.FC = () => {
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl shadow-lg overflow-hidden">
                 {/* Header */}
                 <div className="px-3 md:px-6 py-3 md:py-4 border-b border-white/10">
-                    <div className="flex flex-col gap-3 md:gap-4">
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            <h2 className="text-lg md:text-xl font-bold text-white">{t('admin.users.title') || 'Users'}</h2>
-                        </div>
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            {/* Search */}
-                            <div className="w-full md:flex-1 md:max-w-md">
-                                <div className="relative">
-                                    <Search className="absolute left-2.5 md:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4" />
-                                    <input
-                                        type="text"
-                                        placeholder={t('admin.users.search')}
-                                        value={search}
-                                        onChange={(e) => {
-                                            setSearch(e.target.value);
-                                            setCurrentPage(1);
-                                        }}
-                                        className="w-full pl-9 md:pl-10 pr-3 md:pr-4 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/50 text-white text-xs md:text-sm placeholder-gray-400"
-                                    />
-                                </div>
-                            </div>
-                            {/* Sort Controls */}
-                            <div className="w-full md:w-auto flex flex-col md:flex-row items-stretch md:items-center gap-2">
-                                <span className="hidden md:inline text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('admin.users.sortBy')}</span>
-                                <span className="md:hidden text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{t('admin.users.sortBy')}</span>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        onClick={() => handleSort('email')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'email'
-                                            ? 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.users.email')}</span>
-                                        {sortBy === 'email' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'email' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    <button
-                                        onClick={() => handleSort('role')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'role'
-                                            ? 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.users.role')}</span>
-                                        {sortBy === 'role' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'role' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    {sortBy && (
-                                        <button
-                                            onClick={() => {
-                                                setSortBy(null);
-                                                setSortOrder('asc');
-                                            }}
-                                            className="px-2.5 md:px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white transition-colors whitespace-nowrap"
-                                        >
-                                            {t('admin.users.clearSort')}
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                    <div className="flex items-center justify-between gap-4">
+                        <h2 className="hidden md:block text-xl font-bold text-white">{t('admin.users.title') || 'Users'}</h2>
+                        <TableSearch
+                            placeholder={t('admin.users.search')}
+                            value={search}
+                            onChange={(value) => {
+                                setSearch(value);
+                                setCurrentPage(1);
+                            }}
+                        />
                     </div>
                 </div>
 
@@ -340,7 +284,7 @@ export const UsersPage: React.FC = () => {
                                     </div>
                                     <div>
                                         <p className="text-gray-400 text-xs mb-1">{t('admin.users.totalSpent')}</p>
-                                        <p className="text-white font-semibold text-base">{formatPrice(convertPrice(getUserTotalSpent(user.id), selectedCurrency, usd, eur), selectedCurrency, i18n.language)}</p>
+                                        <p className="text-white font-semibold text-base">{formatPrice(convertPrice(getUserTotalSpent(user.id), selectedCurrency, eur, usd), selectedCurrency, i18n.language)}</p>
                                     </div>
                                 </div>
                             </div>
@@ -359,7 +303,7 @@ export const UsersPage: React.FC = () => {
                                 <th className="text-left px-6 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                     <button
                                         onClick={() => handleSort('email')}
-                                        className="flex items-center gap-1.5 hover:text-white transition-colors"
+                                        className="flex items-center gap-1.5 uppercase tracking-wider hover:text-white transition-colors"
                                     >
                                         {t('admin.users.email')}
                                         {sortBy === 'email' ? (
@@ -375,7 +319,7 @@ export const UsersPage: React.FC = () => {
                                 <th className="text-left px-6 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                     <button
                                         onClick={() => handleSort('role')}
-                                        className="flex items-center gap-1.5 hover:text-white transition-colors"
+                                        className="flex items-center gap-1.5 uppercase tracking-wider hover:text-white transition-colors"
                                     >
                                         {t('admin.users.role')}
                                         {sortBy === 'role' ? (
@@ -434,7 +378,7 @@ export const UsersPage: React.FC = () => {
                                             )}
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className={`px-3 py-1 rounded-lg text-xs font-semibold border backdrop-blur-xl ${(user.role || 'user').trim().toLowerCase() === 'admin'
+                                            <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border backdrop-blur-sm ${(user.role || 'user').trim().toLowerCase() === 'admin'
                                                 ? 'bg-purple-500/20 text-purple-300 border-purple-500/50'
                                                 : 'bg-blue-500/20 text-blue-300 border-blue-500/50'
                                                 }`}>

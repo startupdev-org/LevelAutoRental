@@ -2,18 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-    Search,
     Loader2,
     Plus,
     ArrowLeft,
     ArrowRight,
-    ChevronDown,
 } from 'lucide-react';
 import { FaMeta } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
 import { BorrowRequestDTO, Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
 import { AdSourceInline } from '../AdSource';
+import { TableSearch, TableSelect, TableSwitch } from '../TableToolbar';
 import { CreateRentalModal } from '../modals/CreateRentalModal';
 import { EditRequestModal } from '../modals/EditRequestModal';
 import { getInitials } from '../../../../utils/customer';
@@ -148,45 +147,31 @@ export const RequestsView: React.FC = () => {
                                 <span className="md:hidden">{t('admin.requests.add')}</span>
                                 <span className="hidden md:inline">{t('admin.requests.newRequest')}</span>
                             </button>
-                            <div className="relative order-1 md:order-3 flex-1 min-w-0 md:flex-none md:w-80">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 w-4 h-4" />
-                                <input
-                                    type="text"
-                                    placeholder={t('admin.placeholders.searchRequests')}
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full h-11 md:h-10 pl-10 pr-3 bg-white/10 border border-white/10 hover:bg-white/[0.14] rounded-xl focus:outline-none focus:ring-2 focus:ring-white/40 text-white text-sm font-medium placeholder:font-normal placeholder-gray-300 transition-colors"
-                                />
-                            </div>
+                            <TableSearch
+                                className="order-1 md:order-3"
+                                placeholder={t('admin.placeholders.searchRequests')}
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                            />
                             {/* Full-width break: filters go under search on phones */}
                             <div className="order-3 w-full h-1 md:hidden" />
-                            <div className="relative order-4 md:ml-4">
-                                <select
-                                    aria-label={t('admin.requests.status')}
-                                    value={status ?? ''}
-                                    onChange={(e) => setStatus((e.target.value || null) as typeof status)}
-                                    className="h-11 md:h-10 pl-1 pr-6 bg-transparent border-0 text-gray-200 hover:text-white focus:text-white text-sm font-medium cursor-pointer outline-none focus:outline-none focus:ring-0 transition-colors"
-                                >
-                                    <option value="">{t('admin.requests.filterAll')}</option>
-                                    <option value="PENDING">{t('admin.requests.filterInPending')}</option>
-                                    <option value="APPROVED">{t('admin.requests.filterApproved')}</option>
-                                    <option value="PROCESSED">{t('admin.requests.filterProcessed')}</option>
-                                    <option value="REJECTED">{t('admin.requests.filterRejected')}</option>
-                                </select>
-                                <ChevronDown className="absolute right-0.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 pointer-events-none" />
-                            </div>
-                            <button
-                                role="switch"
-                                aria-checked={fromAds}
-                                onClick={() => setFromAds(prev => !prev)}
-                                className="order-5 ml-auto md:ml-4 h-11 md:h-10 flex items-center gap-2 px-1 rounded-md text-gray-200 hover:text-white text-sm font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 transition-colors"
-                            >
+                            <TableSelect
+                                className="order-4 md:ml-4"
+                                label={t('admin.requests.status')}
+                                value={status ?? ''}
+                                onChange={(value) => setStatus((value || null) as typeof status)}
+                                options={[
+                                    { value: '', label: t('admin.requests.filterAll') },
+                                    { value: 'PENDING', label: t('admin.requests.filterInPending') },
+                                    { value: 'APPROVED', label: t('admin.requests.filterApproved') },
+                                    { value: 'PROCESSED', label: t('admin.requests.filterProcessed') },
+                                    { value: 'REJECTED', label: t('admin.requests.filterRejected') },
+                                ]}
+                            />
+                            <TableSwitch className="order-5 ml-auto md:ml-4" checked={fromAds} onToggle={() => setFromAds(prev => !prev)}>
                                 <FaMeta className="w-4 h-4 text-[#4599FF]" />
                                 {t('admin.requests.fromAds')}
-                                <span className={`relative w-8 h-[18px] rounded-full transition-colors ${fromAds ? 'bg-emerald-500' : 'bg-white/30'}`}>
-                                    <span className={`absolute left-0.5 top-0.5 w-3.5 h-3.5 rounded-full bg-white transition-transform ${fromAds ? 'translate-x-3.5' : ''}`} />
-                                </span>
-                            </button>
+                            </TableSwitch>
                         </div>
                     </div>
                 </div>
