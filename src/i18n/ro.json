@@ -1087,6 +1087,8 @@
             "showActive": "Arată active",
             "hideActive": "Ascunde active",
             "showCompleted": "Arată finalizate",
+      "filterActive": "Active",
+      "filterCompleted": "Finalizate",
             "hideCompleted": "Ascunde finalizate",
             "showing": "Afișare",
             "to": "la",

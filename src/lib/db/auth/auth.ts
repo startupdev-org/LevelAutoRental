@@ -1,5 +1,5 @@
 import { User } from '../../../types';
-import { supabase, supabaseAdmin } from '../../supabase';
+import { supabase } from '../../supabase';
 import { getLoggedUser } from '../user/profile';
 
 
@@ -9,7 +9,7 @@ const redirectUrl = `${import.meta.env.BASE_URL}/update-password`;
 
 /**
  * Create a new user
- * Method work with supabaseAdmin client !!!
+ * The email is taken from the registered account and the role is always USER (see supabase/admin_access_rules.sql).
  * 
  * ## Process
  * This function executes a PostgreSQL transaction via a Supabase RPC call.
@@ -47,20 +47,16 @@ export async function createUser(user: User) {
             id,
             first_name,
             last_name,
-            email,
-            phone_number,
-            role
+            phone_number
         } = user;
 
-        const { data, error } = await supabaseAdmin.rpc(
-            'create_user_and_link_borrow_requests',
+        const { data, error } = await supabase.rpc(
+            'register_profile',
             {
                 p_id: id,
                 p_first_name: first_name ?? '',
                 p_last_name: last_name ?? '',
-                p_email: email ?? '',
                 p_phone_number: phone_number ?? '',
-                p_role: role ?? 'USER',
             }
         );
 

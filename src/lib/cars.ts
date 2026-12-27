@@ -1,4 +1,4 @@
-import { supabase, supabaseAdmin } from './supabase';
+import { supabase } from './supabase';
 import { Car } from '../types';
 
 // Database row type
@@ -173,8 +173,8 @@ export const createCar = async (carData: Partial<Car>): Promise<Car | null> => {
       reviews: carData.reviews || 0,
     };
 
-    // Use admin client for admin operations (bypasses RLS)
-    const { data, error } = await supabaseAdmin
+    // Allowed for logged-in admins by the database policies
+    const { data, error } = await supabase
       .from('Cars')
       .insert(insertData)
       .select()
@@ -245,15 +245,20 @@ export const updateCar = async (id: number, carData: Partial<Car>): Promise<Car 
       return await fetchCarById(id);
     }
 
-    // Use admin client for admin operations (bypasses RLS)
-    const { error: updateError } = await supabaseAdmin
+    // Allowed for logged-in admins by the database policies
+    const { data: updatedRows, error: updateError } = await supabase
       .from('Cars')
       .update(updateData)
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
 
     if (updateError) {
       console.error('Error updating car:', updateError);
       throw updateError;
+    }
+    // Without permission the database updates nothing and returns no error
+    if (!updatedRows?.length) {
+      throw new Error('Car was not updated: not found or not allowed');
     }
 
     // Then fetch the updated car
@@ -272,8 +277,8 @@ export const updateCar = async (id: number, carData: Partial<Car>): Promise<Car 
 // Delete a car
 export const deleteCar = async (id: number): Promise<boolean> => {
   try {
-    // Use admin client for admin operations (bypasses RLS)
-    const { error } = await supabaseAdmin
+    // Allowed for logged-in admins by the database policies
+    const { error } = await supabase
       .from('Cars')
       .delete()
       .eq('id', id);

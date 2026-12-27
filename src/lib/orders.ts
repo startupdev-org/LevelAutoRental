@@ -1,4 +1,4 @@
-import { supabase, supabaseAdmin } from './supabase';
+import { supabase } from './supabase';
 import { BorrowRequest, Car, OrderDisplay, Rental, RentalDTO } from '../types';
 import { fetchCarById, fetchImagesByCarName } from './db/cars/cars';
 import { fetchUserProfiles } from './db/user/profile';
@@ -31,8 +31,8 @@ export async function updateCarStatusBasedOnRentals(carId: number | string): Pro
     // If there are active rentals, set car to "booked", otherwise set to "available"
     const newStatus = (activeRentals && activeRentals.length > 0) ? 'booked' : 'available';
 
-    // Update car status using admin client to bypass RLS
-    const { error: updateError } = await supabaseAdmin
+    // Update car status
+    const { error: updateError } = await supabase
       .from('Cars')
       .update({
         status: newStatus,

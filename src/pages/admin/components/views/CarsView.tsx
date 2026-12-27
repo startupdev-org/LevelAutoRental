@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
     Plus,
     Trash2,
-    Search,
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
@@ -37,6 +36,7 @@ const formatCategories = (category: string | string[] | undefined): string => {
 };
 import { CarDetailsEditView } from './CarDetailsEditView';
 import { CarFormModal } from '../modals/CarFormModal';
+import { TableSearch } from '../TableToolbar';
 import { formatPrice } from '../../../../utils/currency';
 
 export const CarsView: React.FC = () => {
@@ -495,93 +495,25 @@ export const CarsView: React.FC = () => {
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl shadow-lg overflow-hidden">
                 {/* Header */}
                 <div className="px-3 md:px-6 py-3 md:py-4 border-b border-white/10">
-                    <div className="flex flex-col gap-3 md:gap-4">
-                        {/* Title and Add Button Row */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            <div>
-                                <h2 className="text-lg md:text-xl font-bold text-white">{t('admin.cars.allCars')}</h2>
-                            </div>
-                            <button
-                                onClick={handleAddCar}
-                                className="px-3 md:px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 font-semibold rounded-lg hover:border-red-500/60 transition-all text-xs md:text-sm whitespace-nowrap flex items-center justify-center gap-2 w-full sm:w-auto"
-                            >
-                                <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                                {t('admin.cars.addNew')}
-                            </button>
-                        </div>
-                        {/* Search and Sort Row */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            {/* Search */}
-                            <div className="w-full md:flex-1 md:max-w-md">
-                                <div className="relative">
-                                    <Search className="absolute left-2.5 md:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4" />
-                                    <input
-                                        type="text"
-                                        placeholder={t('admin.placeholders.searchCars')}
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full pl-9 md:pl-10 pr-3 md:pr-4 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/50 text-white text-xs md:text-sm placeholder-gray-400"
-                                    />
-                                </div>
-                            </div>
-                            {/* Sort Controls */}
-                            <div className="w-full md:w-auto flex flex-col md:flex-row items-stretch md:items-center gap-2">
-                                <span className="hidden md:inline text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('admin.cars.sortBy')}</span>
-                                <span className="md:hidden text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{t('admin.cars.sortBy')}</span>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        onClick={() => handleSort('price')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'price'
-                                            ? 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.cars.price')}</span>
-                                        {sortBy === 'price' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'price' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    <button
-                                        onClick={() => handleSort('year')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'year'
-                                            ? 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.cars.year')}</span>
-                                        {sortBy === 'year' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'year' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    <button
-                                        onClick={() => handleSort('status')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'status'
-                                            ? 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.cars.status')}</span>
-                                        {sortBy === 'status' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'status' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    {sortBy && (
-                                        <button
-                                            onClick={() => {
-                                                setSortBy(null);
-                                                setSortOrder('asc');
-                                            }}
-                                            className="px-2.5 md:px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white transition-colors whitespace-nowrap"
-                                        >
-                                            {t('admin.cars.clearSort')}
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                    {/* Phone: search + add in one row (the page header already shows the title) */}
+                    <div className="flex flex-wrap items-center gap-x-2 md:gap-y-4">
+                        <h2 className="hidden md:block md:order-1 md:w-[calc(100%-14rem)] text-xl font-bold text-white">
+                            {t('admin.cars.allCars')}
+                        </h2>
+                        <button
+                            onClick={handleAddCar}
+                            className="order-2 md:ml-auto h-11 md:h-10 flex items-center justify-center gap-1.5 pl-3 pr-4 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                        >
+                            <Plus className="w-4 h-4" />
+                            <span className="md:hidden">{t('admin.requests.add')}</span>
+                            <span className="hidden md:inline">{t('admin.cars.addNew')}</span>
+                        </button>
+                        <TableSearch
+                            className="order-1 md:order-3"
+                            placeholder={t('admin.placeholders.searchCars')}
+                            value={searchQuery}
+                            onChange={setSearchQuery}
+                        />
                     </div>
                 </div>
 
@@ -827,7 +759,7 @@ export const CarsView: React.FC = () => {
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                             <button
                                                 onClick={() => handleSort('price')}
-                                                className="flex items-center gap-1.5 hover:text-white transition-colors"
+                                                className="flex items-center gap-1.5 uppercase tracking-wider hover:text-white transition-colors"
                                             >
                                                 {t('admin.cars.priceRanges')}
                                                 {sortBy === 'price' ? (
@@ -840,7 +772,7 @@ export const CarsView: React.FC = () => {
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                             <button
                                                 onClick={() => handleSort('year')}
-                                                className="flex items-center gap-1.5 hover:text-white transition-colors"
+                                                className="flex items-center gap-1.5 uppercase tracking-wider hover:text-white transition-colors"
                                             >
                                                 {t('admin.cars.year')}
                                                 {sortBy === 'year' ? (
@@ -853,7 +785,7 @@ export const CarsView: React.FC = () => {
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                             <button
                                                 onClick={() => handleSort('status')}
-                                                className="flex items-center gap-1.5 hover:text-white transition-colors"
+                                                className="flex items-center gap-1.5 uppercase tracking-wider hover:text-white transition-colors"
                                             >
                                                 {t('admin.cars.status')}
                                                 {sortBy === 'status' ? (
@@ -890,10 +822,10 @@ export const CarsView: React.FC = () => {
                                                         <img
                                                             src={(car as any).image || car.image_url || ''}
                                                             alt={(car as any).name || `${car.make} ${car.model}`}
-                                                            className="w-12 h-12 object-cover rounded-md border border-white/10"
+                                                            className="w-10 h-10 object-cover rounded-md border border-white/10 flex-shrink-0"
                                                         />
                                                         <div>
-                                                            <p className="text-white font-semibold">{(car as any).name || `${car.make} ${car.model}`}</p>
+                                                            <p className="text-white font-semibold text-sm">{(car as any).name || `${car.make} ${car.model}`}</p>
                                                             <p className="text-gray-400 text-xs">{car.body} · {car.seats} {t('admin.cars.seats')}</p>
                                                         </div>
                                                     </div>
@@ -935,17 +867,17 @@ export const CarsView: React.FC = () => {
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-gray-300">{car.year}</td>
+                                                <td className="px-6 py-4 text-white text-sm font-medium">{car.year}</td>
                                                 <td className="px-6 py-4">
                                                     {isMaintenance ? (
                                                         <span
-                                                            className={`px-3 py-1 rounded-full text-xs font-semibold border backdrop-blur-xl bg-yellow-500/20 text-yellow-300 border-yellow-500/50`}
+                                                            className={`px-2.5 py-1 rounded-full text-xs font-semibold border backdrop-blur-sm bg-yellow-500/20 text-yellow-300 border-yellow-500/50`}
                                                         >
                                                             {t('admin.cars.statusMaintenance')}
                                                         </span>
                                                     ) : hasActiveRental ? (
                                                         <span
-                                                            className={`px-3 py-1 rounded-full text-xs font-semibold border backdrop-blur-xl bg-red-500/20 text-red-300 border-red-500/50`}
+                                                            className={`px-2.5 py-1 rounded-full text-xs font-semibold border backdrop-blur-sm bg-red-500/20 text-red-300 border-red-500/50`}
                                                         >
                                                             {t('admin.cars.statusBooked')}
                                                         </span>

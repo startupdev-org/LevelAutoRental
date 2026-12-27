@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
 import { LiaCarSideSolid } from 'react-icons/lia';
-import { supabase, supabaseAdmin } from '../../../../lib/supabase';
+import { supabase } from '../../../../lib/supabase';
 import { compressImage } from '../../../../utils/image/compressImage';
 import { useExchangeRates } from '../../../../hooks/useExchangeRates';
 
@@ -179,11 +179,6 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
             // Existing car - upload immediately (same as CarDetailsEditView)
             setUploadingMainImage(true);
             try {
-                // Check if supabaseAdmin is available (service key required)
-                if (!import.meta.env.VITE_SUPABASE_SERVICE_KEY) {
-                    throw new Error('Service key not available for file upload');
-                }
-
                 const carName = (formData as any).name || (car as any).name || 'car';
                 const folderName = createFolderName(carName);
                 const modelPart = getModelPart(carName);
@@ -193,29 +188,13 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
                 // Shrink the photo before upload (max 1920px, JPEG quality 75%)
                 const fileToUpload = await compressImage(file);
 
-                // Upload to Supabase storage (try regular client first, fallback to admin)
-                let uploadData, uploadError;
-                try {
-                    const result = await supabase.storage
-                        .from('cars')
-                        .upload(filePath, fileToUpload, {
-                            cacheControl: '3600',
-                            upsert: true // Replace if exists
-                        });
-                    uploadData = result.data;
-                    uploadError = result.error;
-                } catch (regularError) {
-                    // Fallback to admin client if regular client fails
-                    console.warn('Regular client upload failed, trying admin client:', regularError);
-                    const adminResult = await supabaseAdmin.storage
-                        .from('cars')
-                        .upload(filePath, fileToUpload, {
-                            cacheControl: '3600',
-                            upsert: true // Replace if exists
-                        });
-                    uploadData = adminResult.data;
-                    uploadError = adminResult.error;
-                }
+                // Upload to Supabase storage
+                const { error: uploadError } = await supabase.storage
+                    .from('cars')
+                    .upload(filePath, fileToUpload, {
+                        cacheControl: '3600',
+                        upsert: true // Replace if exists
+                    });
 
                 if (uploadError) {
                     throw uploadError;
@@ -249,11 +228,6 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
 
         setUploadingMainImage(true);
         try {
-            // Check if supabaseAdmin is available (service key required)
-            if (!import.meta.env.VITE_SUPABASE_SERVICE_KEY) {
-                throw new Error('Service key not available for file upload');
-            }
-
             const folderName = createFolderName(carName);
             const modelPart = getModelPart(carName);
             const fileName = `${modelPart}-main.jpg`;
@@ -262,29 +236,13 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
             // Shrink the photo before upload (max 1920px, JPEG quality 75%)
             const fileToUpload = await compressImage(pendingImageFile);
 
-            // Upload to Supabase storage (try regular client first, fallback to admin)
-            let uploadData, uploadError;
-            try {
-                const result = await supabase.storage
-                    .from('cars')
-                    .upload(filePath, fileToUpload, {
-                        cacheControl: '3600',
-                        upsert: true // Replace if exists
-                    });
-                uploadData = result.data;
-                uploadError = result.error;
-            } catch (regularError) {
-                // Fallback to admin client if regular client fails
-                console.warn('Regular client upload failed, trying admin client:', regularError);
-                const adminResult = await supabaseAdmin.storage
-                    .from('cars')
-                    .upload(filePath, fileToUpload, {
-                        cacheControl: '3600',
-                        upsert: true // Replace if exists
-                    });
-                uploadData = adminResult.data;
-                uploadError = adminResult.error;
-            }
+            // Upload to Supabase storage
+            const { error: uploadError } = await supabase.storage
+                .from('cars')
+                .upload(filePath, fileToUpload, {
+                    cacheControl: '3600',
+                    upsert: true // Replace if exists
+                });
 
             if (uploadError) {
                 throw uploadError;
@@ -296,7 +254,7 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ car, onSave, onClose
                 .getPublicUrl(filePath);
 
             // Update the car record with the image URL
-            const { error: updateError } = await supabaseAdmin
+            const { error: updateError } = await supabase
                 .from('Cars')
                 .update({
                     image_url: publicUrl,
