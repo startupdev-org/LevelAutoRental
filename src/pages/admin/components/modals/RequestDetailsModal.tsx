@@ -9,6 +9,7 @@ import {
     RefreshCw,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AdSourceDetails } from '../AdSource';
 import { BorrowRequestDTO, Car, RentalDTO } from '../../../../types';
 import { formatDateLocal, getDateDiffInDays } from '../../../../utils/date';
 import { formatTime } from '../../../../utils/time';
@@ -155,22 +156,8 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
                                 </div>
                             )}
                             {(request.utm_source || request.utm_campaign || request.utm_content) && (
-                                <div className="col-span-2 pt-3 border-t border-white/10">
-                                    <label className="block text-xs text-purple-300 uppercase tracking-wide mb-2">Sursă reclamă (UTM)</label>
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
-                                        <div>
-                                            <span className="text-gray-400 text-xs block">Ad (utm_content)</span>
-                                            <span className="text-white font-medium break-words">{request.utm_content || '—'}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-gray-400 text-xs block">Campaign (utm_campaign)</span>
-                                            <span className="text-white font-medium break-words">{request.utm_campaign || '—'}</span>
-                                        </div>
-                                        <div>
-                                            <span className="text-gray-400 text-xs block">Source (utm_source)</span>
-                                            <span className="text-white font-medium break-words">{request.utm_source || '—'}</span>
-                                        </div>
-                                    </div>
+                                <div className="col-span-2 pt-4 border-t border-white/10">
+                                    <AdSourceDetails request={request} />
                                 </div>
                             )}
                         </div>

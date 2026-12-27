@@ -12,6 +12,24 @@ export const getMonthFromDate = (date: Date): string => {
     return month.charAt(0).toUpperCase() + month.slice(1);
 };
 
+/** Parse a DB timestamp saved in UTC; the column has no timezone, so without "Z" JS would read it as local time. */
+export const parseUtcTimestamp = (value: string): Date => {
+    const hasTimezone = /(Z|[+-]\d{2}(:?\d{2})?)$/i.test(value.replace(/^\d{4}-\d{2}-\d{2}/, ''));
+    return new Date(hasTimezone ? value : `${value.replace(' ', 'T')}Z`);
+};
+
+/** "acum 5 minute" / "acum 3 ore" / "acum 2 zile" */
+export const formatTimeAgo = (date: Date, locale: string = 'ro-RO', now: Date = new Date()): string => {
+    if (isNaN(date.getTime())) return '';
+
+    const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60000));
+    const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
+
+    if (minutes < 60) return formatter.format(-Math.max(1, minutes), 'minute');
+    if (minutes < 24 * 60) return formatter.format(-Math.floor(minutes / 60), 'hour');
+    return formatter.format(-Math.floor(minutes / (24 * 60)), 'day');
+};
+
 export const formatDateLocal = (
     date: string | Date,
     locale: string | 'en-GB' | 'ro-RO' | 'ru-RU' = 'ro-RO'

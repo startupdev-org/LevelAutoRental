@@ -63,6 +63,9 @@ export async function fetchBorrowRequests(): Promise<BorrowRequest[]> {
     }
 }
 
+/** PostgREST filter: the request has any saved ad (UTM) data */
+const FROM_ADS_FILTER = 'utm_source.not.is.null,utm_campaign.not.is.null,utm_content.not.is.null';
+
 export async function fetchActiveBorrowRequests(): Promise<BorrowRequest[]> {
     try {
         const { data, error } = await supabase
@@ -81,6 +84,20 @@ export async function fetchActiveBorrowRequests(): Promise<BorrowRequest[]> {
         console.error('Error in fetchActiveBorrowRequests:', error);
         return [];
     }
+}
+
+/** How many requests came from an ad, whatever their status. Null on error. */
+export async function countAdRequests(): Promise<number | null> {
+    const { count, error } = await supabase
+        .from('BorrowRequest')
+        .select('id', { count: 'exact', head: true })
+        .or(FROM_ADS_FILTER);
+
+    if (error) {
+        console.error('Error counting ad requests:', error);
+        return null;
+    }
+    return count ?? 0;
 }
 
 export async function countPendingBorrowRequests(): Promise<number> {
@@ -167,9 +184,8 @@ export async function fetchBorrowRequestById(requestId: string): Promise<BorrowR
 
 export interface BorrowRequestFilters {
     searchQuery?: string;
-    sortBy?: 'amount' | 'start_date' | string,
-    sortOrder?: boolean;
     status?: string;
+    fromAds?: boolean;
 }
 
 /**
@@ -184,48 +200,67 @@ export async function fetchBorrowRequestsForDisplay(
         const from = (page - 1) * limit
         const to = from + limit - 1
 
-        let query = supabase
-            .from('BorrowRequest')
-            .select('*', { count: 'exact' })
-
-
-        // searchQuery
+        let carIds: Awaited<ReturnType<typeof fetchCarIdsByQuery>> | null = null
         if (filters?.searchQuery?.trim()) {
-            const carIds = await fetchCarIdsByQuery(filters.searchQuery)
+            carIds = await fetchCarIdsByQuery(filters.searchQuery)
 
             // If no cars match -> return empty instantly
             if (!carIds.length) {
                 return { data: [], total: 0 }
             }
-
-            query = query.in('car_id', carIds)
         }
 
-        // status 
-        if (filters?.status) {
-            query = query.eq('status', filters.status)
+        // Pending and other requests are queried separately so that pending ones
+        // come first across all pages, not just within the current page
+        const buildQuery = (group: 'pending' | 'others', countOnly = false) => {
+            let query = supabase
+                .from('BorrowRequest')
+                .select('*', { count: 'exact', head: countOnly })
+
+            query = group === 'pending'
+                ? query.eq('status', 'PENDING')
+                : query.or('status.is.null,status.neq.PENDING')
+
+            if (carIds) query = query.in('car_id', carIds)
+            if (filters?.status) query = query.eq('status', filters.status)
+            if (filters?.fromAds) {
+                query = query.or(FROM_ADS_FILTER)
+            }
+
+            return query
+        }
+        const fetchRange = (group: 'pending' | 'others', start: number, end: number) =>
+            buildQuery(group)
+                .order('start_date', { ascending: false })
+                .order('id', { ascending: false }) // stable order between pages
+                .range(start, end)
+
+        const [pendingCount, othersCount] = await Promise.all([
+            buildQuery('pending', true),
+            buildQuery('others', true),
+        ])
+        const countError = pendingCount.error || othersCount.error
+        if (countError) {
+            console.error('Error counting requests:', countError)
+            return { data: [], total: 0 }
         }
 
-        // status
-        if (filters?.sortBy) {
-            query = query.order('total_amount', {
-                ascending: filters?.sortOrder ?? false
-            })
-        } else {
-            // default
-            query = query.order('start_date', { ascending: false })
-        }
+        const pendingTotal = pendingCount.count ?? 0
+        const othersTotal = othersCount.count ?? 0
+        const othersFrom = Math.max(0, from - pendingTotal)
+        const othersTo = to - pendingTotal
 
-        // pagination logic
-        query = query.range(from, to)
-
-        const { data: allRequests, count, error } = await query
-
+        const [pendingPage, othersPage] = await Promise.all([
+            from < pendingTotal ? fetchRange('pending', from, to) : null,
+            othersTo >= 0 && othersFrom < othersTotal ? fetchRange('others', othersFrom, othersTo) : null,
+        ])
+        const error = pendingPage?.error || othersPage?.error
         if (error) {
             console.error('Error fetching requests:', error)
             return { data: [], total: 0 }
         }
 
+        const allRequests = [...(pendingPage?.data ?? []), ...(othersPage?.data ?? [])]
 
         const borrowRequestDTOs = await Promise.all(
             allRequests.map(async (request) => {
@@ -233,7 +268,7 @@ export async function fetchBorrowRequestsForDisplay(
             })
         )
 
-        return { data: borrowRequestDTOs, total: count || 0 }
+        return { data: borrowRequestDTOs, total: pendingTotal + othersTotal }
 
     } catch (err) {
         console.error('Unexpected error fetching requests:', err)

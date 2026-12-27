@@ -6,6 +6,7 @@ import { fetchImagesByCarName } from '../../../lib/db/cars/cars';
 import { SalesChartCard } from '../../../components/dashboard/Chart';
 import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
+import { FaMeta } from 'react-icons/fa6';
 import { CardStats } from '../../../components/dashboard/CardStats';
 import { Car as CarType } from '../../../types';
 import { useTranslation } from 'react-i18next';
@@ -13,19 +14,26 @@ import { OrderDisplay } from '../../../types';
 import {
     fetchAllOrders
 } from '../../../lib/orders';
-import { fetchActiveBorrowRequests } from '../../../lib/db/requests/requests';
+import { countAdRequests } from '../../../lib/db/requests/requests';
+import { getOngoingOrders, parseOrderDateTime } from '../../../utils/rentals/rentals';
+
+// Format numbers with thousand separators
+const formatNumber = (num: number, decimals: number = 2) => {
+    return num.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+};
 
 // Dashboard View Component
 export const DashboardView: React.FC = () => {
     const { t } = useTranslation();
     const [cars, setCars] = useState<CarType[]>([]);
     const [orders, setOrders] = useState<OrderDisplay[]>([]);
-    const [borrowRequests, setBorrowRequests] = useState<any[]>([]);
+    const [adRequestCount, setAdRequestCount] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const loadData = async () => {
             try {
+                const adRequestCountPromise = countAdRequests();
                 const fetchedCars = await fetchCars();
 
                 // Fetch images from storage for each car
@@ -53,12 +61,7 @@ export const DashboardView: React.FC = () => {
                     setOrders(fetchedOrders);
                 }
 
-                // Fetch active borrow requests (PENDING/APPROVED/PROCESSED)
-                const activeRequests = await fetchActiveBorrowRequests();
-                const approvedOrProcessedRequests = activeRequests.filter(
-                    request => request.status === 'APPROVED' || request.status === 'PROCESSED'
-                );
-                setBorrowRequests(approvedOrProcessedRequests);
+                setAdRequestCount(await adRequestCountPromise);
             } catch (error) {
                 console.error('Error loading data:', error);
             } finally {
@@ -68,57 +71,24 @@ export const DashboardView: React.FC = () => {
         loadData();
     }, []);
 
-    // Calculate car rental status (based on database status field and borrow requests)
-    const getCarRentalStatus = () => {
-        const freeCars = cars.filter(car => {
-            // Normalize status: handle null, empty string, and different cases
-            const rawStatus = car.status?.trim() || '';
-            const carStatus = rawStatus.toLowerCase();
+    // Latest-ending ongoing order per car; a car is rented only while one is in progress
+    const ongoingOrderByCarId = new Map<string, OrderDisplay>();
+    getOngoingOrders(orders).forEach(order => {
+        const carId = String(order.carId);
+        const current = ongoingOrderByCarId.get(carId);
+        if (!current || order.returnDate > current.returnDate) {
+            ongoingOrderByCarId.set(carId, order);
+        }
+    });
 
-            // Check if car has active rental orders
-            const hasActiveOrder = orders.some(order =>
-                parseInt(order.carId) === parseInt(car.id, 10) &&
-                (order.status === 'ACTIVE' || order.type === 'rental')
-            );
+    const rentedStatuses = ['închiriat', 'rented', 'borrowed'];
+    const unavailableStatuses = ['ascuns', 'hidden', 'maintenance', 'deleted'];
+    const getCarStatus = (car: CarType) => (car.status || '').trim().toLowerCase();
+    const isRented = (car: CarType) =>
+        ongoingOrderByCarId.has(String(car.id)) || rentedStatuses.includes(getCarStatus(car));
 
-            // Check if car has APPROVED or PROCESSED borrow requests
-            const hasApprovedOrProcessedRequest = borrowRequests.some(request => {
-                const requestCarId = typeof request.car_id === 'number' ? request.car_id : parseInt(request.car_id, 10);
-                return requestCarId === parseInt(car.id, 10);
-            });
-
-            // Consider available if status is null, empty, 'available', or not explicitly 'ascuns'/'hidden'/'maintenance'/rented
-            const isAvailableStatus = carStatus === '' || carStatus === 'available' ||
-                (carStatus !== 'ascuns' && carStatus !== 'hidden' && carStatus !== 'maintenance' &&
-                    carStatus !== 'deleted' && carStatus !== 'închiriat' && carStatus !== 'rented' && carStatus !== 'borrowed');
-
-            // Car is free only if it has available status AND no active orders AND no approved/processed requests
-            return isAvailableStatus && !hasActiveOrder && !hasApprovedOrProcessedRequest;
-        });
-
-        const rentedCars = cars.filter(car => {
-            const rawStatus = car.status?.trim() || '';
-            const carStatus = rawStatus.toLowerCase();
-
-            // Check if car has active rental orders
-            const hasActiveOrder = orders.some(order =>
-                parseInt(order.carId) === parseInt(car.id, 10) &&
-                (order.status === 'ACTIVE' || order.type === 'rental')
-            );
-
-            // Check if car has APPROVED or PROCESSED borrow requests
-            const hasApprovedOrProcessedRequest = borrowRequests.some(request => {
-                const requestCarId = typeof request.car_id === 'number' ? request.car_id : parseInt(request.car_id, 10);
-                return requestCarId === parseInt(car.id, 10);
-            });
-
-            return hasActiveOrder || hasApprovedOrProcessedRequest || carStatus === 'închiriat' || carStatus === 'rented' || carStatus === 'borrowed';
-        });
-
-        return { freeCars, rentedCars };
-    };
-
-    const { freeCars, rentedCars } = getCarRentalStatus();
+    const rentedCars = cars.filter(isRented);
+    const freeCars = cars.filter(car => !isRented(car) && !unavailableStatuses.includes(getCarStatus(car)));
 
     // Calculate chart data from orders based on time period
     const calculateChartData = useMemo(() => {
@@ -222,22 +192,10 @@ export const DashboardView: React.FC = () => {
         // Total orders: count of rental orders only (not requests)
         const totalOrders = rentalOrders.length;
 
-        // Average order price: total sales / number of rental orders
-        const avgOrderPrice = rentalOrders.length > 0
-            ? totalSales / rentalOrders.length
-            : 0;
-
-        // Format numbers with thousand separators
-        const formatNumber = (num: number, decimals: number = 2) => {
-            return num.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        };
-
         return {
             totalSales,
             totalOrders,
-            avgOrderPrice,
-            formattedTotalSales: formatNumber(totalSales),
-            formattedAvgOrderPrice: formatNumber(avgOrderPrice)
+            formattedTotalSales: formatNumber(totalSales)
         };
     }, [orders]);
 
@@ -345,46 +303,13 @@ export const DashboardView: React.FC = () => {
         >
             {/* Top stat cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <CardStats
-                    title={t('admin.dashboard.totalSales')}
-                    value={`${calculateStats.formattedTotalSales} MDL`}
-                    trend="up"
-                    trendValue="2.4%"
-                    valueSize="md"
-                    spark={(
-                        // @ts-ignore - recharts type compatibility issue
-                        <ResponsiveContainer width="65%" height={36}>
-                            {/* @ts-ignore */}
-                            <LineChart data={sparkData}>
-                                {/* @ts-ignore */}
-                                <Line dataKey="y" stroke="#EF4444" strokeWidth={2} dot={false} />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    )}
-                />
-                <CardStats
-                    title={t('admin.dashboard.totalOrders')}
-                    value={calculateStats.totalOrders}
-                    trend="up"
-                    trendValue="8.6%"
-                    valueSize="md"
-                    spark={(
-                        // @ts-ignore - recharts type compatibility issue
-                        <ResponsiveContainer width="65%" height={36}>
-                            {/* @ts-ignore */}
-                            <LineChart data={sparkData}>
-                                {/* @ts-ignore */}
-                                <Line dataKey="y" stroke="#10B981" strokeWidth={2} dot={false} />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    )}
-                />
+                {/* Sales and orders: desktop only */}
                 <div className="hidden md:block">
                     <CardStats
-                        title={t('admin.dashboard.avgOrderValue')}
-                        value={`${calculateStats.formattedAvgOrderPrice} MDL`}
+                        title={t('admin.dashboard.totalSales')}
+                        value={`${calculateStats.formattedTotalSales} MDL`}
                         trend="up"
-                        trendValue="6.0%"
+                        trendValue="2.4%"
                         valueSize="md"
                         spark={(
                             // @ts-ignore - recharts type compatibility issue
@@ -392,12 +317,38 @@ export const DashboardView: React.FC = () => {
                                 {/* @ts-ignore */}
                                 <LineChart data={sparkData}>
                                     {/* @ts-ignore */}
-                                    <Line dataKey="y" stroke="#9CA3AF" strokeWidth={2} dot={false} />
+                                    <Line dataKey="y" stroke="#EF4444" strokeWidth={2} dot={false} />
                                 </LineChart>
                             </ResponsiveContainer>
                         )}
                     />
                 </div>
+                <div className="hidden md:block">
+                    <CardStats
+                        title={t('admin.dashboard.totalOrders')}
+                        value={calculateStats.totalOrders}
+                        trend="up"
+                        trendValue="8.6%"
+                        valueSize="md"
+                        spark={(
+                            // @ts-ignore - recharts type compatibility issue
+                            <ResponsiveContainer width="65%" height={36}>
+                                {/* @ts-ignore */}
+                                <LineChart data={sparkData}>
+                                    {/* @ts-ignore */}
+                                    <Line dataKey="y" stroke="#10B981" strokeWidth={2} dot={false} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        )}
+                    />
+                </div>
+                <CardStats
+                    title={t('admin.dashboard.adRequests')}
+                    value={adRequestCount ?? '—'}
+                    subtitle={adRequestCount === 1 ? t('admin.dashboard.adRequestsUnitOne') : t('admin.dashboard.adRequestsUnit')}
+                    valueSize="md"
+                    spark={<FaMeta className="w-9 h-9 text-[#4599FF]" />}
+                />
                 <CardStats
                     title={t('admin.dashboard.fleetStatus')}
                     value={`${freeCars.length}/${cars.length}`}
@@ -461,15 +412,8 @@ export const DashboardView: React.FC = () => {
                         <div className="space-y-2 max-h-[300px] overflow-y-auto">
                             {rentedCars.length > 0 ? (
                                 rentedCars.map((car) => {
-                                    const carOrder = orders.find(order =>
-                                        parseInt(order.carId) === parseInt(car.id, 10) &&
-                                        (order.status === 'ACTIVE' || order.type === 'rental')
-                                    );
-                                    // Find associated borrow request for this car
-                                    const carRequest = borrowRequests.find(request => {
-                                        const requestCarId = typeof request.car_id === 'number' ? request.car_id : parseInt(request.car_id, 10);
-                                        return requestCarId === parseInt(car.id, 10);
-                                    });
+                                    const carOrder = ongoingOrderByCarId.get(String(car.id));
+                                    const returnDate = parseOrderDateTime(carOrder?.returnDate, carOrder?.returnTime, '17:00');
                                     return (
                                         <div
                                             key={car.id}
@@ -483,53 +427,13 @@ export const DashboardView: React.FC = () => {
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm font-medium text-white truncate">{(car as any).name || `${car.make} ${car.model}`}</p>
                                                 <p className="text-xs text-gray-400 truncate">
-                                                    {(() => {
-                                                        // Try to get return date from order first
-                                                        let returnDate: Date | null = null;
-                                                        let returnTime: string | null = null;
-
-                                                        if (carOrder?.returnDate) {
-                                                            try {
-                                                                returnDate = new Date(carOrder.returnDate);
-                                                                returnTime = carOrder.returnTime;
-                                                                if (!returnTime && carOrder.returnDate.includes('T')) {
-                                                                    const timeMatch = carOrder.returnDate.match(/T(\d{2}:\d{2})/);
-                                                                    if (timeMatch) {
-                                                                        returnTime = timeMatch[1];
-                                                                    }
-                                                                }
-                                                                returnTime = returnTime || '17:00';
-                                                            } catch (e) {
-                                                                returnDate = null;
-                                                            }
-                                                        }
-
-                                                        // If no order date, try to get from borrow request
-                                                        if (!returnDate && carRequest) {
-                                                            try {
-                                                                if (carRequest.end_date) {
-                                                                    returnDate = new Date(carRequest.end_date);
-                                                                    returnTime = carRequest.end_time || '17:00';
-                                                                }
-                                                            } catch (e) {
-                                                                // Ignore error
-                                                            }
-                                                        }
-
-                                                        if (returnDate) {
-                                                            // Format date in Romanian format (e.g., "19 nov. 2025")
-                                                            const formattedDate = returnDate.toLocaleDateString(t('config.date'), {
-                                                                day: 'numeric',
-                                                                month: 'short',
-                                                                year: 'numeric'
-                                                            });
-
-                                                            return `Până pe ${formattedDate}`;
-                                                        }
-
-                                                        // Fallback to "Închiriate" if no date available
-                                                        return t('admin.dashboard.rented');
-                                                    })()}
+                                                    {returnDate
+                                                        ? `${t('admin.dashboard.until')} ${returnDate.toLocaleDateString(t('config.date'), {
+                                                            day: 'numeric',
+                                                            month: 'short',
+                                                            year: 'numeric'
+                                                        })}`
+                                                        : t('admin.dashboard.rented')}
                                                 </p>
                                             </div>
                                         </div>
