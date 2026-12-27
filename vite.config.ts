@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import tailwind from "tailwindcss";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 
 // Values that are baked into the site at build time and must never be empty in a build.
 // (A deploy built without VITE_META_PIXEL_ID silently turned the Meta Pixel off.)
@@ -9,6 +9,22 @@ const REQUIRED_BUILD_ENV = [
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_ANON_KEY",
 ];
+
+/** Stops the build if a Supabase secret / service_role key would end up in the public files. */
+const blockSecretKeys = (): Plugin => ({
+  name: "block-secret-keys",
+  generateBundle(_options, bundle) {
+    for (const file of Object.values(bundle)) {
+      const text = file.type === "chunk" ? file.code : String(file.source);
+      const hasServiceJwt = (text.match(/eyJ[\w-]+\.eyJ[\w-]+/g) || []).some((jwt) =>
+        Buffer.from(jwt.split(".")[1], "base64url").toString().includes('"service_role"')
+      );
+      if (hasServiceJwt || /sb_secret_[\w-]{10,}/.test(text)) {
+        this.error(`Supabase secret key found in ${file.fileName}. It must never be in the website.`);
+      }
+    }
+  },
+});
 
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -24,7 +40,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-  plugins: [react()],
+  plugins: [react(), blockSecretKeys()],
   base: "/", // Root path
   css: {
     postcss: {

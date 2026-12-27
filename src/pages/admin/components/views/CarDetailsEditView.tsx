@@ -15,7 +15,7 @@ import { fetchCarById } from '../../../../lib/cars';
 import { fetchImagesByCarName } from '../../../../lib/db/cars/cars';
 import { Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
-import { supabase, supabaseAdmin } from '../../../../lib/supabase';
+import { supabase } from '../../../../lib/supabase';
 import { compressImage } from '../../../../utils/image/compressImage';
 
 export interface CarDetailsEditViewProps {
@@ -223,29 +223,13 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
             // Shrink the photo before upload (max 1920px, JPEG quality 75%)
             const fileToUpload = await compressImage(file);
 
-            // Upload to Supabase storage (try regular client first, fallback to admin)
-            let uploadData, uploadError;
-            try {
-                const result = await supabase.storage
-                    .from('cars')
-                    .upload(filePath, fileToUpload, {
-                        cacheControl: '3600',
-                        upsert: true // Replace if exists
-                    });
-                uploadData = result.data;
-                uploadError = result.error;
-            } catch (regularError) {
-                // Fallback to admin client if regular client fails
-                console.warn('Regular client upload failed, trying admin client:', regularError);
-                const adminResult = await supabaseAdmin.storage
-                    .from('cars')
-                    .upload(filePath, fileToUpload, {
-                        cacheControl: '3600',
-                        upsert: true // Replace if exists
-                    });
-                uploadData = adminResult.data;
-                uploadError = adminResult.error;
-            }
+            // Upload to Supabase storage
+            const { error: uploadError } = await supabase.storage
+                .from('cars')
+                .upload(filePath, fileToUpload, {
+                    cacheControl: '3600',
+                    upsert: true // Replace if exists
+                });
 
             if (uploadError) {
                 throw uploadError;
@@ -303,7 +287,7 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
             const fileToUpload = await compressImage(file);
 
             // Upload to Supabase storage
-            const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
+            const { error: uploadError } = await supabase.storage
                 .from('cars')
                 .upload(filePath, fileToUpload, {
                     cacheControl: '3600',
@@ -315,7 +299,7 @@ export const CarDetailsEditView: React.FC<CarDetailsEditViewProps> = ({ car, onS
             }
 
             // Get public URL
-            const { data: { publicUrl } } = supabaseAdmin.storage
+            const { data: { publicUrl } } = supabase.storage
                 .from('cars')
                 .getPublicUrl(filePath);
 

@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Car as CarType } from '../../../../types';
 import { OrderDisplay } from '../../../../lib/orders';
+import { supabase } from '../../../../lib/supabase';
 
 // Country codes for phone selector
 const COUNTRY_CODES = [
@@ -599,7 +600,7 @@ export const CreateRentalModal: React.FC<CreateRentalModalProps> = ({ onSave, on
                 const carIdNum = parseInt(formData.carId, 10);
                 
                 // Query Rentals table for all current/future rentals (not just CONTRACT/ACTIVE)
-                const rentalsResult = await supabaseAdmin
+                const rentalsResult = await supabase
                     .from('Rentals')
                     .select('*')
                     .eq('car_id', carIdNum)
@@ -632,7 +633,7 @@ export const CreateRentalModal: React.FC<CreateRentalModalProps> = ({ onSave, on
                 let approvedData: any[] = [];
                 
                 try {
-                    const approvedResult = await supabaseAdmin
+                    const approvedResult = await supabase
                         .from('BorrowRequest')
                         .select('*')
                         .eq('car_id', carIdNum)

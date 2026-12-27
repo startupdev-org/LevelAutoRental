@@ -1876,14 +1876,7 @@ export const uploadContractToStorage = async (
   rentalId: string | number
 ): Promise<string | null> => {
   try {
-    const { supabaseAdmin } = await import('./supabase');
-
-    // Verify service key is available
-    const serviceKey = import.meta.env.VITE_SUPABASE_SERVICE_KEY;
-    if (!serviceKey) {
-      console.error('VITE_SUPABASE_SERVICE_KEY is not set. Cannot upload to storage.');
-      throw new Error('Service key not configured');
-    }
+    const { supabase } = await import('./supabase');
 
     // Create folder structure: Public/rental-{id}/filename
     // Based on bucket structure: contracts > Public > rental-{id}
@@ -1891,7 +1884,7 @@ export const uploadContractToStorage = async (
     const filePath = `${folderPath}/${filename}`;
 
     // Upload to Supabase storage
-    const { error: uploadError } = await supabaseAdmin.storage
+    const { error: uploadError } = await supabase.storage
       .from('contracts')
       .upload(filePath, pdfBlob, {
         cacheControl: '3600',
@@ -1905,7 +1898,7 @@ export const uploadContractToStorage = async (
     }
 
     // Get public URL
-    const { data: { publicUrl } } = supabaseAdmin.storage
+    const { data: { publicUrl } } = supabase.storage
       .from('contracts')
       .getPublicUrl(filePath);
 

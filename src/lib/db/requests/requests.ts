@@ -1,7 +1,7 @@
 import { BorrowRequest, BorrowRequestDTO, Car } from '../../../types';
 import { getCarPrice } from '../../../utils/car/pricing';
 import { calculateRentalDuration } from '../../../utils/date';
-import { supabase, supabaseAdmin } from '../../supabase';
+import { supabase } from '../../supabase';
 import { getStoredUtmParams, sanitizeUtmValue } from '../../utm';
 import { fetchCarById, fetchCarIdsByQuery, fetchCarWithImagesById } from '../cars/cars';
 import { formatDateForSQL } from '../rentals/rentals';
@@ -14,33 +14,6 @@ import { getLoggedUser, getProfileIdForBorrowFkey } from '../user/profile';
  * @param borrowRequest 
  * @returns 
  */
-/**
- * Save a borrow request using admin client to bypass RLS policies
- * @param borrowRequest The borrow request data to save
- * @returns The saved borrow request data
- */
-export async function saveBorrowRequest(borrowRequest: any) {
-    try {
-        // Use supabaseAdmin to bypass RLS policies for borrow request creation
-        // This allows unauthenticated users to create borrow requests
-        const { data, error } = await supabaseAdmin
-            .from('BorrowRequest')
-            .insert([borrowRequest])
-            .select();
-
-        if (error) {
-            console.error('Error saving borrow request:', error.message);
-            throw error;
-        }
-
-
-        return data;
-    } catch (err) {
-        console.error('Unexpected error saving borrow request:', err);
-        throw err;
-    }
-}
-
 /**
  * Fetch all borrow requests from Supabase
  */
