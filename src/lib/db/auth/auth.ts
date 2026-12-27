@@ -9,7 +9,7 @@ const redirectUrl = `${import.meta.env.BASE_URL}/update-password`;
 
 /**
  * Create a new user
- * The email is taken from the registered account and the role is always USER (see supabase/remove_service_key.sql).
+ * The email is taken from the registered account and the role is always USER (see supabase/admin_access_rules.sql).
  * 
  * ## Process
  * This function executes a PostgreSQL transaction via a Supabase RPC call.
