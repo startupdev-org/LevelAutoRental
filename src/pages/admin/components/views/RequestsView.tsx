@@ -3,23 +3,23 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     Search,
-    ArrowUpDown,
-    ArrowUp,
-    ArrowDown,
     Loader2,
     Plus,
     ArrowLeft,
     ArrowRight,
+    ChevronDown,
 } from 'lucide-react';
+import { FaMeta } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
 import { BorrowRequestDTO, Car as CarType } from '../../../../types';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
+import { AdSourceInline } from '../AdSource';
 import { CreateRentalModal } from '../modals/CreateRentalModal';
 import { EditRequestModal } from '../modals/EditRequestModal';
 import { getInitials } from '../../../../utils/customer';
 import { getCarName } from '../../../../utils/car/car';
 import { BorrowRequestFilters, createBorrowRequest, fetchBorrowRequestsForDisplay, updateBorrowRequest } from '../../../../lib/db/requests/requests';
-import { formatDateLocal } from '../../../../utils/date';
+import { formatDateLocal, formatTimeAgo, parseUtcTimestamp } from '../../../../utils/date';
 import { formatPrice } from '../../../../utils/currency';
 import { formatTime } from '../../../../utils/time';
 import { supabase } from '../../../../lib/supabase';
@@ -43,9 +43,8 @@ export const RequestsView: React.FC = () => {
     const [requestsPerPage] = useState(5);
     const [totalPages, setTotalPages] = useState(0);
 
-    const [sortBy, setSortBy] = useState<'start_date' | 'amount' | null>(null);
-    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     const [status, setStatus] = useState<'PENDING' | 'REJECTED' | 'APPROVED' | 'PROCESSED' | null>(null);
+    const [fromAds, setFromAds] = useState(false);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [debouncedSearchQuery, setDebouncedSearch] = useState(searchQuery);
@@ -76,12 +75,12 @@ export const RequestsView: React.FC = () => {
     // Trigger when filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [debouncedSearchQuery, status, sortBy, sortOrder]);
+    }, [debouncedSearchQuery, status, fromAds]);
 
     // Trigger loadRequests when page or filters change
     useEffect(() => {
         loadRequests();
-    }, [currentPage, debouncedSearchQuery, status, sortBy, sortOrder]);
+    }, [currentPage, debouncedSearchQuery, status, fromAds]);
 
 
 
@@ -102,41 +101,19 @@ export const RequestsView: React.FC = () => {
     };
 
     const getCurrentFilters = (): BorrowRequestFilters | undefined => {
-        if (!debouncedSearchQuery && !sortBy && !status) return undefined
+        if (!debouncedSearchQuery && !status && !fromAds) return undefined
 
         return {
             searchQuery: debouncedSearchQuery || undefined,
-            sortBy: sortBy || undefined,
-            sortOrder: sortOrder === 'asc', // converts to boolean
             status: status || undefined,
+            fromAds: fromAds || undefined,
         }
     }
-
-
-
-
-
-
-    const handleSort = (field: 'start_date' | 'amount') => {
-        if (sortBy === field) {
-            // Toggle sort order if clicking the same field
-            setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
-        } else {
-            // Set new sort field with ascending order
-            setSortBy(field);
-            setSortOrder('asc');
-        }
-    };
 
     function handleSelectRequest(request: BorrowRequestDTO) {
         // Navigate to request details view
         const requestId = request.id || '';
         setSearchParams({ section: 'requests', requestId: requestId.toString() });
-    }
-
-    function clearSort() {
-        setSortBy(null);
-        setSortOrder('asc');
     }
 
     const goToPage = (page: number) => {
@@ -154,131 +131,62 @@ export const RequestsView: React.FC = () => {
             {/* Requests Table Card */}
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl shadow-lg overflow-hidden">
                 {/* Header */}
-                <div className="px-3 md:px-6 py-3 md:py-4 border-b border-white/10">
+                <div className="px-3 md:px-6 pt-3 pb-1 md:py-4 border-b border-white/10">
                     <div className="flex flex-col gap-3 md:gap-4">
-                        {/* Title and Add Button Row */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            <div>
-                                <h2 className="text-lg md:text-xl font-bold text-white">{t('admin.requests.rentalRequests')}</h2>
+                        {/* Phone: search + new request, then filters (the page header already shows the title).
+                            Desktop: title + new request, then search and filters. */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0 md:gap-y-4">
+                            {/* Width leaves room only for the button, so search starts the next row */}
+                            <h2 className="hidden md:block md:order-1 md:w-[calc(100%-11rem)] text-xl font-bold text-white">
+                                {t('admin.requests.rentalRequests')}
+                            </h2>
+                            <button
+                                onClick={() => navigate('/cars')}
+                                className="order-2 md:ml-auto h-11 md:h-10 flex items-center justify-center gap-1.5 pl-3 pr-4 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span className="md:hidden">{t('admin.requests.add')}</span>
+                                <span className="hidden md:inline">{t('admin.requests.newRequest')}</span>
+                            </button>
+                            <div className="relative order-1 md:order-3 flex-1 min-w-0 md:flex-none md:w-80">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 w-4 h-4" />
+                                <input
+                                    type="text"
+                                    placeholder={t('admin.placeholders.searchRequests')}
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full h-11 md:h-10 pl-10 pr-3 bg-white/10 border border-white/10 hover:bg-white/[0.14] rounded-xl focus:outline-none focus:ring-2 focus:ring-white/40 text-white text-sm font-medium placeholder:font-normal placeholder-gray-300 transition-colors"
+                                />
                             </div>
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                                <button
-                                    onClick={() => setStatus(prev => prev === 'PENDING' ? null : 'PENDING')}
-                                    className={`flex items-center justify-center gap-1.5 px-3 md:px-4 py-2 text-xs md:text-sm font-semibold rounded-lg border transition-all whitespace-nowrap ${status === 'PENDING'
-                                        ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50 hover:bg-yellow-500/30 hover:border-yellow-500/60'
-                                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                        }`}
+                            {/* Full-width break: filters go under search on phones */}
+                            <div className="order-3 w-full h-1 md:hidden" />
+                            <div className="relative order-4 md:ml-4">
+                                <select
+                                    aria-label={t('admin.requests.status')}
+                                    value={status ?? ''}
+                                    onChange={(e) => setStatus((e.target.value || null) as typeof status)}
+                                    className="h-11 md:h-10 pl-1 pr-6 bg-transparent border-0 text-gray-200 hover:text-white focus:text-white text-sm font-medium cursor-pointer outline-none focus:outline-none focus:ring-0 transition-colors"
                                 >
-                                    {status === 'PENDING'
-                                        ? t('admin.requests.hideInPending')
-                                        : t('admin.requests.showInPending')}
-                                </button>
-
-
-                                <button
-                                    onClick={() => setStatus(prev => prev === 'REJECTED' ? null : 'REJECTED')}
-                                    className={`flex items-center justify-center gap-1.5 px-3 md:px-4 py-2 text-xs md:text-sm font-semibold rounded-lg border transition-all whitespace-nowrap ${status === 'REJECTED'
-                                        ? 'bg-red-500/20 text-red-300 border-red-500/50 hover:bg-red-500/30 hover:border-red-500/60'
-                                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                        }`}
-                                >
-                                    {status === 'REJECTED'
-                                        ? t('admin.requests.hideRejected')
-                                        : t('admin.requests.showRejected')}
-                                </button>
-
-
-                                <button
-                                    onClick={() => setStatus(prev => prev === 'APPROVED' ? null : 'APPROVED')}
-                                    className={`flex items-center justify-center gap-1.5 px-3 md:px-4 py-2 text-xs md:text-sm font-semibold rounded-lg border transition-all whitespace-nowrap ${status === 'APPROVED'
-                                        ? 'bg-green-500/20 text-green-300 border-green-500/50 hover:bg-green-500/30 hover:border-green-500/60'
-                                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                        }`}
-                                >
-                                    {status === 'APPROVED'
-                                        ? t('admin.requests.hideApproved')
-                                        : t('admin.requests.showApproved')}
-                                </button>
-
-                                <button
-                                    onClick={() => setStatus(prev => prev === 'PROCESSED' ? null : 'PROCESSED')}
-                                    className={`flex items-center justify-center gap-1.5 px-3 md:px-4 py-2 text-xs md:text-sm font-semibold rounded-lg border transition-all whitespace-nowrap ${status === 'PROCESSED'
-                                        ? 'bg-blue-500/20 text-blue-300 border-blue-500/50 hover:bg-blue-500/30 hover:border-blue-500/60'
-                                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                        }`}
-                                >
-                                    {status === 'PROCESSED'
-                                        ? t('admin.requests.hideProcessed')
-                                        : t('admin.requests.showProcessed')}
-                                </button>
-
-                                <button
-                                    onClick={() => navigate('/cars')}
-                                    className="px-3 md:px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 font-semibold rounded-lg hover:border-red-500/60 transition-all text-xs md:text-sm whitespace-nowrap flex items-center justify-center gap-2"
-                                >
-                                    <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                                    {t('admin.requests.createRequest')}
-                                </button>
+                                    <option value="">{t('admin.requests.filterAll')}</option>
+                                    <option value="PENDING">{t('admin.requests.filterInPending')}</option>
+                                    <option value="APPROVED">{t('admin.requests.filterApproved')}</option>
+                                    <option value="PROCESSED">{t('admin.requests.filterProcessed')}</option>
+                                    <option value="REJECTED">{t('admin.requests.filterRejected')}</option>
+                                </select>
+                                <ChevronDown className="absolute right-0.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 pointer-events-none" />
                             </div>
-                        </div>
-                        {/* Search and Sort Row */}
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
-                            {/* Search */}
-                            <div className="w-full md:flex-1 md:max-w-md">
-                                <div className="relative">
-                                    <Search className="absolute left-2.5 md:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4" />
-                                    <input
-                                        type="text"
-                                        placeholder={t('admin.placeholders.searchRequests')}
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full pl-9 md:pl-10 pr-3 md:pr-4 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/50 text-white text-xs md:text-sm placeholder-gray-400"
-                                    />
-                                </div>
-                            </div>
-                            {/* Filter and Sort Buttons */}
-                            <div className="w-full md:w-auto flex flex-col md:flex-row items-stretch md:items-center gap-2">
-                                <span className="hidden md:inline text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('admin.requests.sortBy')}</span>
-                                <span className="md:hidden text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{t('admin.requests.sortBy')}</span>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        onClick={() => handleSort('start_date')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'start_date'
-                                            ? sortOrder === 'asc'
-                                                ? 'bg-green-500/20 text-green-300 border-green-500/50'
-                                                : 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.requests.pickupDate')}</span>
-                                        {sortBy === 'start_date' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'start_date' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    <button
-                                        onClick={() => handleSort('amount')}
-                                        className={`flex items-center gap-1 px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex-1 sm:flex-initial min-w-0 ${sortBy === 'amount'
-                                            ? sortOrder === 'asc'
-                                                ? 'bg-green-500/20 text-green-300 border-green-500/50'
-                                                : 'bg-red-500/20 text-red-300 border-red-500/50'
-                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
-                                            }`}
-                                    >
-                                        <span className="truncate">{t('admin.requests.amount')}</span>
-                                        {sortBy === 'amount' && (
-                                            sortOrder === 'asc' ? <ArrowUp className="w-3 h-3 flex-shrink-0" /> : <ArrowDown className="w-3 h-3 flex-shrink-0" />
-                                        )}
-                                        {sortBy !== 'amount' && <ArrowUpDown className="w-3 h-3 opacity-50 flex-shrink-0" />}
-                                    </button>
-                                    <button
-                                        onClick={clearSort}
-                                        className="px-2.5 md:px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white transition-colors whitespace-nowrap"
-                                    >
-                                        {t('admin.requests.clearSort')}
-                                    </button>
-                                </div>
-                            </div>
+                            <button
+                                role="switch"
+                                aria-checked={fromAds}
+                                onClick={() => setFromAds(prev => !prev)}
+                                className="order-5 ml-auto md:ml-4 h-11 md:h-10 flex items-center gap-2 px-1 rounded-md text-gray-200 hover:text-white text-sm font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 transition-colors"
+                            >
+                                <FaMeta className="w-4 h-4 text-[#4599FF]" />
+                                {t('admin.requests.fromAds')}
+                                <span className={`relative w-8 h-[18px] rounded-full transition-colors ${fromAds ? 'bg-emerald-500' : 'bg-white/30'}`}>
+                                    <span className={`absolute left-0.5 top-0.5 w-3.5 h-3.5 rounded-full bg-white transition-transform ${fromAds ? 'translate-x-3.5' : ''}`} />
+                                </span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -301,6 +209,9 @@ export const RequestsView: React.FC = () => {
                                             handleSelectRequest(request)
                                         }}
                                     >
+                                        {/* Ad: strip along the top edge, only when the request came from an ad */}
+                                        <AdSourceInline request={request} className="-mx-4 -mt-4 mb-4 px-4 py-2 rounded-t-lg bg-white/[0.07] border-b border-white/10 text-[13px]" />
+
                                         {/* Header: Customer and Status */}
                                         <div className="flex items-start justify-between mb-4">
                                             <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -311,11 +222,6 @@ export const RequestsView: React.FC = () => {
                                                     <span className="font-semibold text-white text-sm truncate">{request.customer_first_name + ' ' + request.customer_last_name}</span>
                                                     {request.customer_phone && (
                                                         <span className="text-gray-400 text-xs truncate">{request.customer_phone}</span>
-                                                    )}
-                                                    {(request.utm_content || request.utm_campaign || request.utm_source) && (
-                                                        <span className="mt-1 inline-flex items-center self-start px-2 py-0.5 rounded text-[11px] font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40 max-w-full truncate">
-                                                            Ad: {request.utm_content || request.utm_campaign || request.utm_source}
-                                                        </span>
                                                     )}
                                                 </div>
                                             </div>
@@ -361,12 +267,20 @@ export const RequestsView: React.FC = () => {
                                             </div>
                                         </div>
 
-                                        {/* Amount */}
-                                        <div className="mt-4 pt-4 border-t border-white/10">
-                                            <p className="text-gray-400 text-xs mb-1">{t('admin.requests.amount')}</p>
-                                            <p className="text-white font-semibold text-base">
-                                                {formatPrice(request.total_amount, 'MDL', i18n.language)}
-                                            </p>
+                                        {/* Amount and Requested At */}
+                                        <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-gray-400 text-xs mb-1">{t('admin.requests.amount')}</p>
+                                                <p className="text-white font-semibold text-base">
+                                                    {formatPrice(request.total_amount, 'MDL', i18n.language)}
+                                                </p>
+                                            </div>
+                                            {request.requested_at && (
+                                                <div>
+                                                    <p className="text-gray-400 text-xs mb-1">{t('admin.requests.requestedAt')}</p>
+                                                    <p className="text-white text-sm font-medium">{formatTimeAgo(parseUtcTimestamp(request.requested_at), t('config.date'))}</p>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 );
@@ -383,6 +297,9 @@ export const RequestsView: React.FC = () => {
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                             {t('admin.requests.car')}
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                            {t('admin.requests.requestedAt')}
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
                                             {t('admin.requests.pickup')}
@@ -418,11 +335,7 @@ export const RequestsView: React.FC = () => {
                                                             {request.customer_phone && (
                                                                 <span className="text-gray-400 text-xs truncate">{request.customer_phone}</span>
                                                             )}
-                                                            {(request.utm_content || request.utm_campaign || request.utm_source) && (
-                                                                <span className="mt-1 inline-flex items-center self-start px-2 py-0.5 rounded text-[11px] font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40 max-w-[200px] truncate">
-                                                                    Ad: {request.utm_content || request.utm_campaign || request.utm_source}
-                                                                </span>
-                                                            )}
+                                                            <AdSourceInline request={request} />
                                                         </div>
                                                     </div>
                                                 </td>
@@ -437,6 +350,13 @@ export const RequestsView: React.FC = () => {
                                                             />
                                                             <span className="text-white font-medium text-sm">{getCarName(request.car)}</span>
                                                         </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    {request.requested_at ? (
+                                                        <span className="text-white text-sm font-medium whitespace-nowrap">{formatTimeAgo(parseUtcTimestamp(request.requested_at), t('config.date'))}</span>
+                                                    ) : (
+                                                        <span className="text-gray-400 text-sm">—</span>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4">

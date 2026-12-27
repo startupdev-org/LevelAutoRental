@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, CheckCircle, X, RefreshCw, ArrowLeft, Loader2, Pen, FileText, Download, Edit as EditIcon, Play, DollarSign } from 'lucide-react';
 import { ContractCreationModal } from '../../../../components/modals/ContractCreationModal';
+import { AdSourceDetails } from '../AdSource';
 import { useNotification } from '../../../../components/ui/NotificationToaster';
-import { formatDateLocal, calculateRentalDuration } from '../../../../utils/date';
+import { formatDateLocal, parseUtcTimestamp, calculateRentalDuration } from '../../../../utils/date';
 import { BorrowRequestDTO } from '../../../../types';
 import { parseRequestOptions } from '../../../../utils/car/options';
 import { calculatePriceSummary } from '../../../../utils/car/pricing';
@@ -67,6 +68,13 @@ export const RequestDetailsView: React.FC<RequestDetailsViewProps> = ({ request,
                         Înapoi la Cereri
                     </button>
                 </motion.div>
+
+                {/* Ad Attribution */}
+                {(request.utm_source || request.utm_campaign || request.utm_content) && (
+                    <section className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl px-6 py-4 shadow-lg">
+                        <AdSourceDetails request={request} />
+                    </section>
+                )}
 
                 {/* Car Summary */}
                 <motion.div
@@ -362,30 +370,6 @@ export const RequestDetailsView: React.FC<RequestDetailsViewProps> = ({ request,
                             </div>
                         </div>
                     )}
-
-                    {/* Ad / UTM Attribution */}
-                    {(request.utm_source || request.utm_campaign || request.utm_content) && (
-                        <div className="mt-4 bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-                            <p className="text-xs font-semibold text-purple-300 uppercase tracking-wide mb-2">
-                                Sursă reclamă (UTM)
-                            </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
-                                <div>
-                                    <span className="text-gray-400 text-xs block">Ad (utm_content)</span>
-                                    <span className="text-white font-medium break-words">{request.utm_content || '—'}</span>
-                                </div>
-                                <div>
-                                    <span className="text-gray-400 text-xs block">Campaign (utm_campaign)</span>
-                                    <span className="text-white font-medium break-words">{request.utm_campaign || '—'}</span>
-                                </div>
-                                <div>
-                                    <span className="text-gray-400 text-xs block">Source (utm_source)</span>
-                                    <span className="text-white font-medium break-words">{request.utm_source || '—'}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
                 </motion.div>
 
                 {/* Contract Info */}
@@ -487,8 +471,8 @@ export const RequestDetailsView: React.FC<RequestDetailsViewProps> = ({ request,
                             {request.requested_at && (
                                 <span className="text-gray-400 text-sm">
                                     Solicitată la {(() => {
-                                        const formattedDate = formatDateLocal(request.requested_at, t('config.date'));
-                                        const formattedTime = formatTime(request.requested_at)
+                                        const formattedDate = formatDateLocal(parseUtcTimestamp(request.requested_at), t('config.date'));
+                                        const formattedTime = formatTime(parseUtcTimestamp(request.requested_at))
                                         return `${formattedDate} la ${formattedTime}`;
                                     })()}
                                 </span>
@@ -496,8 +480,8 @@ export const RequestDetailsView: React.FC<RequestDetailsViewProps> = ({ request,
                             {request.updated_at && (
                                 <span className="text-gray-400 text-sm">
                                     Actualizată ultima dată la {(() => {
-                                        const formattedDate = formatDateLocal(request.updated_at, t('config.date'));
-                                        const formattedTime = formatTime(request.updated_at)
+                                        const formattedDate = formatDateLocal(parseUtcTimestamp(request.updated_at), t('config.date'));
+                                        const formattedTime = formatTime(parseUtcTimestamp(request.updated_at))
                                         return `${formattedDate} la ${formattedTime}`;
                                     })()}
                                 </span>
